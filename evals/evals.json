@@ -1805,19 +1805,181 @@
         {
           "id": 148,
           "prompt": "Hey, I just heard about Detour. Can you explain what it is and help me set it up for my React Native (Expo) app? I have never used any deep linking before.",
-          "expected_output": "Complete onboarding: deferred deep linking explanation, dashboard setup steps, React Native Expo SDK installation with correct package names and peer deps, DetourProvider, useDetourContext hook, Universal Links app.json config, test on real device.",
-          "files": []
+          "expected_output": "Complete onboarding: short deferred deep linking explanation, Dashboard steps with the sign-up URL godetour.dev/auth/signup, @swmansion/react-native-detour with the Expo peer dependencies including a device info provider, DetourProvider, useDetourContext, the Expo Router +native-intent handler from the /expo-router entry point, the app.json Associated Domains and the Android intent filter copied from the Dashboard snippet, analytics without a manual app_open, and a deferred test that needs a new click per test.",
+          "files": [],
+          "assertions": [
+            {
+              "type": "contains",
+              "value": "@swmansion/react-native-detour",
+              "text": "Uses the Detour React Native package"
+            },
+            {
+              "type": "contains_any",
+              "values": [
+                "expo-device",
+                "react-native-device-info"
+              ],
+              "text": "Installs a device info provider"
+            },
+            {
+              "type": "not_contains",
+              "value": "app.godetour.dev",
+              "text": "Does not send the user to the old sign-up host"
+            },
+            {
+              "type": "not_contains",
+              "value": "logRetention(\"app_open\")",
+              "text": "Does not log app_open manually"
+            }
+          ]
         },
         {
           "id": 149,
           "prompt": "I am building an iOS app in Swift and want to add deferred deep links so users land on the right product page after installing from an ad. Where do I start with Detour?",
-          "expected_output": "iOS onboarding: deferred linking explanation, dashboard setup, SPM/CocoaPods install, DetourConfig, resolveInitialLink in AppDelegate, Universal Links entitlements, link result handling, iOS-specific limitations.",
-          "files": []
+          "expected_output": "iOS onboarding: short deferred linking explanation, Dashboard steps, SPM or CocoaPods install with iOS 15 as the minimum, DetourConfig, link resolution in the SceneDelegate or SwiftUI entry point (AppDelegate only for apps without scenes), Associated Domains entitlement, link result handling, and the deferred test flow.",
+          "files": [],
+          "assertions": [
+            {
+              "type": "contains_any",
+              "values": [
+                "SceneDelegate",
+                "onOpenURL",
+                "onContinueUserActivity"
+              ],
+              "text": "Handles links in a scene-based or SwiftUI app"
+            },
+            {
+              "type": "contains_any",
+              "values": [
+                "applinks:",
+                "Associated Domains"
+              ],
+              "text": "Registers the Detour host with Associated Domains"
+            },
+            {
+              "type": "not_contains",
+              "value": "iOS 13",
+              "text": "Does not state iOS 13 as the minimum"
+            }
+          ]
         },
         {
           "id": 150,
           "prompt": "I already have a Detour account and app on the dashboard with the API key and app ID ready. I need to integrate the Android SDK into my Kotlin app and set up App Links.",
-          "expected_output": "Skip dashboard, go straight to Android SDK: gradle dependency, DetourConfig with BuildConfig, Detour.initialize in Application.onCreate, DetourDelegate in Activity, LinkResult handling, App Links AndroidManifest.xml with autoVerify, analytics.",
+          "expected_output": "Skip the Dashboard and go to the Android SDK: Maven Central dependency, Kotlin 2.0+, credentials in BuildConfig, Detour initialization, DetourDelegate in the Activity, LinkResult handling, the App Link intent filter copied from the Dashboard snippet, verification with pm verify-app-links and get-app-links, and analytics with DetourEventNames.",
+          "files": [],
+          "assertions": [
+            {
+              "type": "not_contains",
+              "value": "maven.swmansion.com",
+              "text": "Does not add a custom Maven repository"
+            },
+            {
+              "type": "not_contains",
+              "value": "set-app-links-user-selection",
+              "text": "Does not force-approve App Links"
+            },
+            {
+              "type": "contains_any",
+              "values": [
+                "verify-app-links",
+                "get-app-links"
+              ],
+              "text": "Verifies App Links with the docs commands"
+            }
+          ]
+        },
+        {
+          "id": 156,
+          "prompt": "Replace AppsFlyer with Detour in our native iOS app.",
+          "should_trigger": false,
+          "expected_output": "Migration from AppsFlyer; migrate-to-detour handles it, not onboarding.",
+          "files": []
+        },
+        {
+          "id": 157,
+          "prompt": "Add a settings screen with a dark mode toggle to my Expo app.",
+          "should_trigger": false,
+          "expected_output": "Unrelated UI task.",
+          "files": []
+        }
+      ]
+    },
+    {
+      "skill_name": "migrate-to-detour",
+      "skill_path": "../skills/detour/migrate-to-detour",
+      "evals": [
+        {
+          "id": 151,
+          "prompt": "Our Expo app uses react-native-branch with React Navigation. Move us to Detour, including the PURCHASE and ADD_TO_WISHLIST events we log.",
+          "expected_output": "Branch to Detour for React Native: Detour Dashboard once, the Detour host replacing app.link, @swmansion/react-native-detour with peer dependencies, DetourProvider and React Navigation linking, Purchase mapped to DetourEventNames.Purchase, ADD_TO_WISHLIST mapped to the custom name add_to_wishlist, and cleanup only after confirmation.",
+          "files": [],
+          "assertions": [
+            {
+              "type": "contains",
+              "value": "@swmansion/react-native-detour",
+              "text": "Uses the Detour React Native package"
+            },
+            {
+              "type": "contains",
+              "value": "add_to_wishlist",
+              "text": "Maps ADD_TO_WISHLIST to a custom name"
+            },
+            {
+              "type": "not_contains",
+              "value": "REMOVE_FROM_CART",
+              "text": "Does not invent a Branch event"
+            }
+          ]
+        },
+        {
+          "id": 152,
+          "prompt": "Our native Android app uses AppsFlyer OneLink on onelink.me and logs af_purchase and af_ad_view. Replace AppsFlyer with Detour.",
+          "expected_output": "AppsFlyer to Detour for Android: Detour host replacing onelink.me with the Dashboard intent filter, Detour SDK from Maven Central, one link callback replacing onDeepLink and onInstallConversionData, af_purchase mapped to Purchase and af_ad_view to AdImpression, and App Link verification with pm verify-app-links.",
+          "files": [],
+          "assertions": [
+            {
+              "type": "contains",
+              "value": "AdImpression",
+              "text": "Maps af_ad_view to AdImpression"
+            },
+            {
+              "type": "not_contains",
+              "value": "maven.swmansion.com",
+              "text": "Does not add a custom Maven repository"
+            },
+            {
+              "type": "not_contains",
+              "value": "set-app-links-user-selection",
+              "text": "Does not force-approve App Links"
+            }
+          ]
+        },
+        {
+          "id": 153,
+          "prompt": "How do Branch's $canonical_url and AppsFlyer's deep_link_value map to Detour?",
+          "expected_output": "Concept mapping: Detour returns a ready route (path plus query), the path, parsed params, and the URL through one callback; the destination goes in the link path.",
+          "files": [],
+          "assertions": [
+            {
+              "type": "contains",
+              "value": "route",
+              "text": "Explains the Detour route"
+            }
+          ]
+        },
+        {
+          "id": 154,
+          "prompt": "My Branch links stopped opening the app after I changed the bundle ID. How do I fix the Branch configuration?",
+          "should_trigger": false,
+          "expected_output": "Branch troubleshooting without a migration request.",
+          "files": []
+        },
+        {
+          "id": 155,
+          "prompt": "Set up Detour in my new Flutter app. It has no deep linking yet.",
+          "should_trigger": false,
+          "expected_output": "First-time setup; detour-onboarding handles it.",
           "files": []
         }
       ]

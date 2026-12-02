@@ -1,38 +1,79 @@
-# Detour — Flutter Plugin Reference
+# Detour Flutter SDK: setup reference
+
+Docs (Markdown): https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md, https://detour.swmansion.com/docs/sdk/flutter/sdk-usage.md, https://detour.swmansion.com/docs/sdk/flutter/testing.md, https://detour.swmansion.com/docs/sdk/flutter/api-reference.md
 
 ## Contents
+
 - Requirements
-- Installation
-- Universal / App Links
-- SDK Setup
+- Install
+- Register the Detour host (App Links, Universal Links, custom scheme)
+- Initialize and handle links
 - Analytics
-- Keeping this reference current
+- Platform testing notes
+- Check the installed SDK
 
 ## Requirements
-- Flutter 3.3.0+, Dart ^3.11.1
-- Android minSdk 24, iOS 13+
 
-## Installation
+- Dart `^3.11.1`, so Flutter 3.41.3 or higher. The plugin also declares `flutter: '>=3.3.0'`, but the Dart constraint is the one that applies.
+- Android `minSdk` 24 (the value of `flutter.minSdkVersion` in Flutter 3.41).
+- iOS deployment target 13.0 at minimum, 15.0 recommended. CocoaPods resolves the plugin's `Detour ~> 1.1.0` pod against the app's target: 13.0–14.x gets `Detour` 1.1.1, 15.0 or higher gets 1.1.2 (which requires iOS 15). For 1.1.2, set `platform :ios, '15.0'` in `ios/Podfile` and `IPHONEOS_DEPLOYMENT_TARGET = 15.0` for the Runner target, then run `pod update Detour` (`pod install` keeps the version in `Podfile.lock`).
+- Links are processed on Android and iOS only. On web, macOS, Linux, and Windows the plugin is a no-op, so call it from shared code without platform checks.
 
-`pubspec.yaml`:
-```yaml
-dependencies:
-  # Use the latest version — check pub.dev / the README (linked below).
-  detour_flutter_plugin: ^LATEST_VERSION
-```
+Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md, section "Requirements"
+
+## Install
 
 ```bash
-flutter pub get
+flutter pub add detour_flutter_plugin
 cd ios && pod install && cd ..
 ```
 
----
+- Use 1.2.1 or higher. 1.1.1 and 1.2.0 fail Android release builds with `Type com.swmansion.detour.BuildConfig is defined multiple times`.
+- The plugin pulls in the native SDKs (Android `com.swmansion.detour:detour-sdk:1.1.0`, iOS pod `Detour ~> 1.1.0`). Do not add them to the app. Keep `google()` and `mavenCentral()` in the Android repositories.
 
-## Universal / App Links
+Credentials: pass the key and the App ID at build time instead of writing them into Dart files. Create `detour.json` in the project root, add it to `.gitignore`, and pass it to every `flutter run` / `flutter build` command, in CI too:
+
+```bash
+echo '{ "DETOUR_API_KEY": "YOUR_API_KEY", "DETOUR_APP_ID": "YOUR_APP_ID" }' > detour.json
+flutter run --dart-define-from-file=detour.json
+```
+
+The code below reads the values with `String.fromEnvironment`. If the project already has a config layer (the plugin's example app uses `flutter_dotenv`), read the two values from it instead. An empty value makes `start()` throw `PlatformException` with code `INVALID_ARGS` on Android.
+
+Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md, section "Credentials"
+
+## Register the Detour host
+
+### Android
+
+Do not write the App Link intent filter by hand. Copy the intent-filter snippet that the Dashboard generates for the app into `MainActivity` in `android/app/src/main/AndroidManifest.xml`. Shape for recognition only:
+
+```xml
+<activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:launchMode="singleTop">
+    <!-- Shape only. Copy the real snippet from the Detour Dashboard: it carries
+         pathPrefix="/APP_HASH" and the short-link prefixes for this app. -->
+    <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" />
+        <data android:host="YOUR_ORG.godetour.link" />
+        <data android:pathPrefix="/APP_HASH" />
+    </intent-filter>
+</activity>
+```
+
+- Keep `android:launchMode="singleTop"` (the Flutter template sets it). The plugin receives links that arrive while the app runs through `onNewIntent`, which reaches the running activity only in `singleTop` or `singleTask` mode. No Kotlin code is needed.
+- If the snippet is not available yet, leave `<!-- TODO: paste the intent filter from the Detour Dashboard -->` in the activity and tell the user. Do not add hosts that the Dashboard did not generate: on Android 11 and lower, one unverifiable host breaks verification for all hosts.
+- Custom scheme (optional, the Dashboard does not generate it): a separate `<intent-filter>` in the same activity with the same action and categories and `<data android:scheme="myapp" />`.
 
 ### iOS
 
-`ios/Runner/Runner.entitlements`:
+In Xcode, open `ios/Runner.xcworkspace`, select the Runner target > Signing & Capabilities > + Capability > Associated Domains, and add the Associated Domains entry that the Dashboard generates for the app. `ios/Runner/Runner.entitlements` then contains:
+
 ```xml
 <key>com.apple.developer.associated-domains</key>
 <array>
@@ -40,55 +81,38 @@ cd ios && pod install && cd ..
 </array>
 ```
 
-`ios/Runner/Info.plist` (if using custom scheme):
-```xml
-<key>CFBundleURLTypes</key>
-<array>
-  <dict>
-    <key>CFBundleURLSchemes</key>
-    <array><string>yourapp</string></array>
-  </dict>
-</array>
+- A new Flutter project has no `Runner.entitlements`. If you create the file without Xcode, also set `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;` in the Runner target's Debug, Release, and Profile configurations in `ios/Runner.xcodeproj/project.pbxproj`, as the plugin's example app does.
+- Custom scheme (optional): add `myapp` under `CFBundleURLTypes` > `CFBundleURLSchemes` in `ios/Runner/Info.plist` (Xcode: Runner target > Info > URL Types).
+- Delegates: the plugin receives link callbacks through Flutter's app delegate and scene delegate chain. A project created with Flutter 3.41 has `class SceneDelegate: FlutterSceneDelegate` and a `UIApplicationSceneManifest` in `Info.plist`; keep them, no Swift code is needed. A custom `SceneDelegate` must subclass `FlutterSceneDelegate` (or forward scene events through `FlutterSceneLifeCycleProvider`). An overridden link callback must call `super` (in `AppDelegate`, return the `super` result of `application(_:open:options:)` and `application(_:continue:restorationHandler:)`):
+
+```swift
+override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+  super.scene(scene, continue: userActivity)
+}
+override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+  super.scene(scene, openURLContexts: URLContexts)
+}
 ```
 
-If overriding AppDelegate/SceneDelegate callbacks, **always call `super`**.
+Rebuild after native changes. Hot reload and hot restart do not apply entitlements, `Info.plist`, or manifest changes.
 
-### Android
+If the app's router also receives the link (for example go_router shows an unknown `/APP_HASH/...` route), turn off Flutter's built-in deep linking, as Flutter asks for apps that use a deep-link plugin (https://docs.flutter.dev/release/breaking-changes/deep-links-flag-change): `<meta-data android:name="flutter_deeplinking_enabled" android:value="false" />` inside `MainActivity`, and `<key>FlutterDeepLinkingEnabled</key><false/>` in `Info.plist`.
 
-`android/app/src/main/AndroidManifest.xml` inside main `<activity>`:
-```xml
-<activity android:name=".MainActivity" android:exported="true">
+Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md, section "Platform integration"
 
-  <!-- App Links (https) -->
-  <intent-filter android:autoVerify="true">
-    <action android:name="android.intent.action.VIEW" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="https" android:host="YOUR_ORG.godetour.link" />
-  </intent-filter>
+## Initialize and handle links
 
-  <!-- Optional: custom URI scheme -->
-  <intent-filter>
-    <action android:name="android.intent.action.VIEW" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="yourapp" />
-  </intent-filter>
-
-</activity>
-```
-
----
-
-## SDK Setup
-
-`DetourService` extends `ChangeNotifier` — use `addListener` to react to changes.
+In the `State` of the root widget (`MyApp` is a `StatefulWidget`):
 
 ```dart
 import 'package:detour_flutter_plugin/detour_flutter_plugin.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 class _MyAppState extends State<MyApp> {
   final _detour = DetourService();
+  final _router = GoRouter(routes: [/* the app's routes */]);
 
   @override
   void initState() {
@@ -98,27 +122,22 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _startDetour() async {
-    await _detour.start(
-      const DetourConfig(
-        apiKey: 'YOUR_API_KEY',        // Detour Dashboard → App Configuration → SDK credentials
-        appID: 'YOUR_APP_ID',          // Detour Dashboard → App Configuration → SDK credentials
-        shouldUseClipboard: true,      // iOS only — improves deferred link matching
-        linkProcessingMode: LinkProcessingMode.all,
-      ),
-    );
+    try {
+      await _detour.start(
+        const DetourConfig(
+          apiKey: String.fromEnvironment('DETOUR_API_KEY'), // Publishable API Key from the Detour Dashboard
+          appID: String.fromEnvironment('DETOUR_APP_ID'), // App ID from the Detour Dashboard
+        ),
+      );
+    } on PlatformException catch (e) {
+      debugPrint('Detour start failed: ${e.code} ${e.message}');
+    }
   }
 
   void _onDetourChanged() {
     final intent = _detour.pendingIntent;
     if (intent == null) return;
-
-    // intent.link.type:     LinkType.deferred | verified | scheme
-    // intent.link.route:    "/products/123?color=red"
-    // intent.link.pathname: "/products/123"
-    // intent.link.params:   {"color": "red"}
-    // intent.source:        DetourIntentSource.initial | runtime | manual
-
-    context.go(intent.link.route);
+    _router.go(intent.link.route); // for example "/products/42?color=red"
     _detour.consumePendingIntent();
   }
 
@@ -128,41 +147,70 @@ class _MyAppState extends State<MyApp> {
     _detour.dispose();
     super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(routerConfig: _router);
 }
 ```
 
-`DetourIntentSource.initial` — link resolved on app start (deferred or cold-start Universal Link).
-`DetourIntentSource.runtime` — link received while app was already running.
+- `DetourService` delivers deferred, Universal Link / App Link, and custom-scheme links to one listener. Create one instance at the app root. `start()` configures the native SDK once; later calls do nothing until `stop()`.
+- Navigate through the router instance or a `GlobalKey<NavigatorState>`. The `context` of the widget that builds `MaterialApp` is above the router, so `context.go` or `Navigator.of(context)` there fails.
+- Call `consumePendingIntent()` after navigating. Until then `pendingIntent` keeps the same intent and the next listener call routes again.
+- `intent.link`: `route` (path and query, app hash removed), `pathname`, `params` (`Map<String, String>`), `url`, `type` (`LinkType.deferred`, `verified`, `scheme`). `intent.source`: `DetourIntentSource.initial`, `runtime`, `manual`.
+- `isInitialLinkProcessed` becomes `true` when the startup resolve ends, with or without a link; use it to hold a splash screen. If `start()` throws, it stays `false`. On Android `start()` throws `NATIVE_ERROR` when the first-launch match request fails (`[401]` wrong key or App ID, `[402]` plan click limit, `[429]` rate limit), and `NO_ACTIVITY` in a background engine: call it from UI code.
+- `DetourConfig` defaults: `shouldUseClipboard: true` (iOS only; reads the clipboard during the startup resolve and can show the iOS paste prompt) and `linkProcessingMode: LinkProcessingMode.all`. If the router library already handles Universal Links and App Links, use `LinkProcessingMode.deferredOnly`; `webOnly` drops custom-scheme links.
+- A URL from another source (for example a push payload): `await _detour.processLink(url)` resolves it and emits an intent with source `manual`; `emitIntent: false` only returns the `DetourResult`.
 
----
+Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-usage.md, section "Service setup"
 
 ## Analytics
 
 ```dart
-// Standard event (use DetourEventName enum)
-await _detour.logEvent(DetourEventName.purchase, data: {
-  'revenue': 29.99,
-  'currency': 'USD',
-  'product_id': 'abc123',
-});
-
-// Custom / non-standard event — logEvent accepts only DetourEventName enum values
-// (a custom string is a compile error). Use logRetention for custom names.
-// Note: logRetention takes only a name — no data payload.
-await _detour.logRetention('promo_banner_tapped');
-
-// Retention
-await _detour.logRetention('app_open');
+await _detour.logEvent(DetourEventName.purchase, data: {'value': 9.99, 'currency': 'USD'});
+await _detour.logRetention('day_7_return');
 ```
 
----
+- `logEvent` takes only a `DetourEventName` value on Flutter. A `String` does not compile, so the app cannot log custom event names. Map each action to the closest enum value (camelCase: `signUp`, `addToCart`, `viewItem`, `beginCheckout`); if none fits, tell the user. `data` is an optional `Map<String, dynamic>`, at most 2,048 bytes as JSON.
+- `logRetention(name)` feeds the retention stream only and takes no data. Give retention names the format `^[a-z0-9_]{1,64}$`. Do not use names that start with `af_` or `dt_`, and do not use `opened_via_universal_link`: these are reserved.
+- Do not call `logRetention('app_open')` and do not log `app_open` in any other way. After `start()`, the native SDK sends `app_open` once per session itself.
+- Call analytics after `start()` completes; on Android an earlier call throws `PlatformException` with code `NOT_CONFIGURED`.
 
-## Keeping this reference current
+Full version: https://detour.swmansion.com/docs/platform/fundamentals/analytics.md, section "Custom event names"
 
-If the user asks about the latest version, installation steps, or you suspect anything above may be outdated, fetch the live README:
+## Platform testing notes
 
+Deferred test: each test needs a new click (uninstall, click, install, open). `flutter run` over an installed app keeps its data, and the SDK looks for a deferred link only on the first launch.
+
+```bash
+adb uninstall com.example.app            # iOS simulator: xcrun simctl uninstall booted com.example.app
+adb shell am start -a android.intent.action.VIEW -d "https://YOUR_ORG.godetour.link/APP_HASH/products/42"
+# iOS simulator: xcrun simctl openurl booted "https://YOUR_ORG.godetour.link/APP_HASH/products/42"
+# With the app not installed, the link opens in the browser and Detour records the click.
+flutter run --dart-define-from-file=detour.json
 ```
-https://github.com/software-mansion-labs/detour-flutter-plugin/blob/main/README.md
+
+Expect one intent with `LinkType.deferred` and `DetourIntentSource.initial`; a relaunch does not return it again. iOS clipboard matching also needs the link copied before the install, `shouldUseClipboard: true`, and the copy-link option enabled for the iOS app in the Dashboard.
+
+Runtime links with the app installed (expect `LinkType.verified` or `LinkType.scheme`; source `initial` on a cold start, `runtime` while the app runs):
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "https://YOUR_ORG.godetour.link/APP_HASH/products/42" com.example.app
+adb shell am start -a android.intent.action.VIEW -d "myapp://products/42" com.example.app
+xcrun simctl openurl booted "https://YOUR_ORG.godetour.link/APP_HASH/products/42"
+xcrun simctl openurl booted "myapp://products/42"
 ```
 
-Cross-reference against the sections above and prefer the live README if they conflict.
+- Android App Link opens the browser: the SHA-256 in the Dashboard does not match the key that signed the installed build. `flutter run` and a `flutter build apk --release` without a release keystore both sign with `~/.android/debug.keystore` (`keytool -list -v -keystore ~/.android/debug.keystore -storepass android`). `apksigner verify --print-certs build/app/outputs/flutter-apk/app-debug.apk` reads a build. Google Play builds use the Play App Signing key.
+- Logs: `adb logcat | grep -i detour`; iOS simulator: `xcrun simctl spawn booted log stream --predicate 'subsystem == "com.swmansion.detour"'`. A Universal Link or App Link over the plan's click limit never reaches Dart; the native log shows `[Detour:CLICK_LIMIT_ERROR]`. A `429` during repeated deferred tests: wait between reinstalls.
+
+Full version: https://detour.swmansion.com/docs/sdk/flutter/testing.md, section "Testing Android App Links"
+
+## Check the installed SDK
+
+```bash
+flutter pub deps --style=compact | grep detour_flutter_plugin               # plugin version
+grep -E "^  - Detour \(" ios/Podfile.lock                                   # iOS native SDK version
+grep -A2 '"name": "detour_flutter_plugin"' .dart_tool/package_config.json   # rootUri = package folder
+```
+
+The package folder is usually `~/.pub-cache/hosted/pub.dev/detour_flutter_plugin-<version>/`. Public Dart API: `lib/src/detour_service.dart` (`DetourService`, `DetourIntent`, `DetourIntentSource`), `lib/src/models.dart` (`DetourConfig`, `DetourLink`, `DetourResult`, `LinkType`, `LinkProcessingMode`, `DetourEventName`), and `lib/detour_flutter_plugin.dart` (low-level `DetourFlutterPlugin`; exports the other two). If `logEvent` in `lib/src/detour_service.dart` accepts a `String`, the installed version accepts custom event names.

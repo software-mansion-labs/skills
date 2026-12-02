@@ -12,12 +12,11 @@ End-to-end onboarding for developers new to Detour. Covers:
 
 | Phase | What it covers |
 |-------|----------------|
-| **Dashboard setup** | Account creation, organization and app configuration, generating App ID, Publishable API Key, and App Hash |
-| **Universal / App Links** | Registering the Detour domain for direct-open links on iOS and Android |
-| **SDK integration** | Initializing the SDK, handling the link callback, `linkProcessingMode`, navigating to the right screen |
-| **Analytics** | Automatic click/install tracking, `logEvent` with `DetourEventNames`, `logRetention` |
-| **Architecture** | Deterministic (Play Store referrer) and probabilistic (fingerprint scoring) matching, known limitations |
-| **Testing** | Deferred link test flow, Universal/App Links testing, Android 12+ adb setup |
+| **Dashboard setup** | Account, organization, and app; where to find the App ID, the Publishable API Key, and the iOS and Android values |
+| **SDK and links** | Installing and initializing the SDK, registering the Detour host for Universal Links and App Links, handling the link callback |
+| **Analytics** | Automatic tracking, `logEvent` with predefined and custom event names, `logRetention` |
+| **Testing** | Deferred link test with a new click per test, Universal Link and App Link checks, Android App Link verification |
+| **Matching** | Deterministic and probabilistic matching and their limits, explained on request |
 
 ### [migrate-to-detour](./migrate-to-detour/)
 
@@ -26,10 +25,11 @@ Structural migration guide for teams switching from Branch or AppsFlyer to Detou
 | Topic | What it covers |
 |-------|----------------|
 | **Concept mapping** | How Branch / AppsFlyer concepts (deep link handlers, deferred links, event tracking) map to Detour equivalents |
-| **Dashboard migration** | Recreating link campaigns, fallback URLs, and app configuration in the Detour dashboard |
+| **Dashboard migration** | Fallback URL and app configuration in the Detour Dashboard, reusing values from the old provider |
 | **Universal / App Links** | Swapping the verification domain from Branch/AppsFlyer to Detour |
-| **SDK swap** | Replacing initialization, link handling callbacks, and analytics calls with Detour equivalents |
-| **Analytics migration** | Mapping Branch/AppsFlyer event names to `DetourEventNames` and `logRetention` |
+| **SDK swap** | Replacing initialization and link handling callbacks with Detour equivalents |
+| **Analytics migration** | Mapping Branch/AppsFlyer event names to Detour event names, custom names, and `logRetention` |
+| **Cleanup** | Removing the old SDK, config keys, and link hosts after the user confirms |
 
 ## Platforms
 
@@ -39,6 +39,19 @@ Both skills provide platform-specific reference files for:
 - **iOS** (native Swift)
 - **Android** (native Kotlin / Java)
 - **Flutter**
+
+## Sources and environments
+
+- The skills tell the agent to check every SDK symbol against the SDK installed in
+  the project, and to read the matching Detour docs page as Markdown
+  (`https://detour.swmansion.com/docs/<page>.md`) when it can fetch web pages.
+- The reference files carry the code each step needs, so the skills also work
+  without network access.
+- Values that change between releases (matching weights and defaults, plan
+  limits) are not copied into the skills. The skills link to the docs page instead.
+- Dashboard steps are written for the user. An agent that can operate the user's
+  browser may do them itself. The user still signs in, and the agent asks before
+  it creates or saves anything and never handles the secret API key.
 
 ## Structure
 
@@ -63,7 +76,7 @@ detour/
 ## Links
 
 - [Detour documentation](https://detour.swmansion.com/docs)
-- [Detour dashboard](https://app.godetour.dev)
+- [Detour Dashboard](https://godetour.dev)
 - [Software Mansion](https://swmansion.com)
 
 ---

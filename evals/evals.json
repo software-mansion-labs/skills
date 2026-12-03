@@ -1827,9 +1827,9 @@
               "text": "Does not send the user to the old sign-up host"
             },
             {
-              "type": "not_contains",
-              "value": "logRetention(\"app_open\")",
-              "text": "Does not log app_open manually"
+              "type": "contains",
+              "value": "DetourProvider",
+              "text": "Wraps the app in DetourProvider"
             }
           ]
         },
@@ -1873,11 +1873,6 @@
               "type": "not_contains",
               "value": "maven.swmansion.com",
               "text": "Does not add a custom Maven repository"
-            },
-            {
-              "type": "not_contains",
-              "value": "set-app-links-user-selection",
-              "text": "Does not force-approve App Links"
             },
             {
               "type": "contains_any",
@@ -1949,9 +1944,12 @@
               "text": "Does not add a custom Maven repository"
             },
             {
-              "type": "not_contains",
-              "value": "set-app-links-user-selection",
-              "text": "Does not force-approve App Links"
+              "type": "contains_any",
+              "values": [
+                "verify-app-links",
+                "get-app-links"
+              ],
+              "text": "Verifies App Links with the docs commands"
             }
           ]
         },

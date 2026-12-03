@@ -1,133 +1,121 @@
-# Detour — Android SDK Reference
+# Detour Android SDK: setup reference
+
+Docs (Markdown): https://detour.swmansion.com/docs/sdk/android/sdk-installation.md, https://detour.swmansion.com/docs/sdk/android/sdk-usage.md, https://detour.swmansion.com/docs/sdk/android/testing.md, https://detour.swmansion.com/docs/sdk/android/api-reference.md
 
 ## Contents
+
 - Requirements
-- Installation
-- App Links
-- SDK Setup
-- Testing on Android 12+
+- Install
+- Register the Detour host
+- Initialize and handle links
 - Analytics
-- Keeping this reference current
+- Platform testing notes
+- Check the installed SDK
 
 ## Requirements
 
-- `compileSdk` 34+
-- Android Gradle Plugin 8.1.4+
-- Gradle 8.0+
-- Kotlin 1.9.0+
-- JVM target 11+
+- `minSdk` 21 or higher.
+- `compileSdk` 34 or higher (the SDK's AndroidX dependencies require it).
+- Kotlin 2.0 or higher.
+- JVM target 11 or higher: `compileOptions` with `JavaVersion.VERSION_11` and `kotlinOptions { jvmTarget = "11" }`.
+- Do not add `INTERNET` / `ACCESS_NETWORK_STATE` permissions or R8/ProGuard rules for Detour. The AAR declares both permissions and ships its own consumer rules.
 
-Also ensure your `build.gradle (app)` has a `namespace` declaration (required by AGP 8.x):
+Full version: https://detour.swmansion.com/docs/sdk/android/sdk-installation.md, section "Requirements"
 
-```kotlin
-android {
-    namespace = "com.yourcompany.yourapp"
-    compileSdk = 34
-}
-```
+## Install
 
-## Installation
-
-`app/build.gradle.kts`:
+The SDK is on Maven Central. Check that `settings.gradle(.kts)` lists `mavenCentral()` in `dependencyResolutionManagement`. Do not add any other repository.
 
 ```kotlin
+// app/build.gradle.kts
 dependencies {
-    // Use the latest version — check Maven Central / the README (linked below).
-    implementation("com.swmansion.detour:detour-sdk:LATEST_VERSION")
+    implementation("com.swmansion.detour:detour-sdk:1.1.2")
 }
 ```
 
-No custom Maven repository needed — published on Maven Central.
+Groovy: `implementation "com.swmansion.detour:detour-sdk:1.1.2"`. With a version catalog, add the coordinate to `gradle/libs.versions.toml`. The latest version is the `<release>` value in https://repo1.maven.org/maven2/com/swmansion/detour/detour-sdk/maven-metadata.xml.
 
-### local.properties
+### Credentials
 
-If the file `android/local.properties` does not exist, create it and add:
+Pass the key and the App ID through `BuildConfig`, as the SDK example app does. Put `DETOUR_API_KEY=YOUR_API_KEY` and `DETOUR_APP_ID=YOUR_APP_ID` in `secrets.properties` in the project root, and add that file to `.gitignore`. On CI, set the same names as environment variables. Gradle does not load `secrets.properties` or `local.properties` into `project.findProperty`, so load the file with `java.util.Properties` in `app/build.gradle.kts`:
 
+```kotlin
+import java.util.Properties // first line of the file, above plugins { }
+
+val secrets = Properties().apply {
+    val file = rootProject.file("secrets.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+android {
+    defaultConfig {
+        buildConfigField("String", "DETOUR_API_KEY", "\"${secrets["DETOUR_API_KEY"] ?: System.getenv("DETOUR_API_KEY") ?: ""}\"")
+        buildConfigField("String", "DETOUR_APP_ID", "\"${secrets["DETOUR_APP_ID"] ?: System.getenv("DETOUR_APP_ID") ?: ""}\"")
+    }
+    buildFeatures {
+        buildConfig = true // AGP 8+ does not generate BuildConfig fields without this
+    }
+}
 ```
-sdk.dir=/Users/YOUR_USERNAME/Library/Android/sdk
-```
 
-Gradle cannot find the Android SDK without this file. It is git-ignored by default.
+If the project already has a secrets mechanism, use it and keep the two field names. If a value is empty, `Detour.initialize` logs `[Detour] apiKey or appId is missing` and does not initialize, and every link call returns `LinkResult.Error` ("Detour SDK not initialized").
 
----
+Full version: https://detour.swmansion.com/docs/sdk/android/sdk-installation.md, sections "Add dependency" and "Credentials"
 
-## App Links
+## Register the Detour host
 
-**Always copy the intent-filter snippet from the Detour Dashboard** (App Configuration tab). The dashboard generates a snippet with your unique `pathPrefix` (e.g. `/VnAqasAabE`). If you write the intent-filter manually without this pathPrefix, App Links will not work.
+### App Links
 
-The generated snippet looks like this:
+Do not write the App Link intent filter by hand. Copy the intent-filter snippet that the Dashboard generates for the app into the activity that passes intents to Detour (the activity with `DetourDelegate`, `android:exported="true"`). The snippet has this shape, shown for recognition only:
 
 ```xml
-<activity android:name=".MainActivity" android:exported="true">
-
-  <!-- App Links — COPY EXACT SNIPPET FROM DETOUR DASHBOARD → App Configuration -->
-  <intent-filter android:autoVerify="true">
+<!-- Shape only. Copy the real snippet from the Detour Dashboard: it carries pathPrefix="/APP_HASH" and the short-link prefixes. -->
+<intent-filter android:autoVerify="true">
     <action android:name="android.intent.action.VIEW" />
     <category android:name="android.intent.category.DEFAULT" />
     <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="https"
-          android:host="YOUR_ORG.godetour.link"
-          android:pathPrefix="/YOUR_APP_HASH" />
-  </intent-filter>
-
-  <!-- Optional: custom URI scheme -->
-  <intent-filter>
-    <action android:name="android.intent.action.VIEW" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="yourapp" />
-  </intent-filter>
-
-</activity>
+    <data android:scheme="https" />
+    <data android:host="YOUR_ORG.godetour.link" />
+    <data android:pathPrefix="/APP_HASH" />
+</intent-filter>
 ```
 
-### Verify package name matches exactly
+- If the snippet is not available yet, leave `<!-- TODO: paste the intent filter from the Detour Dashboard -->` and tell the user. Do not guess the prefixes. A manifest change needs a new native build.
+- Do not add hosts that the Dashboard did not generate, for example both the Detour subdomain and a custom domain. On Android 11 and lower, one host without a valid `assetlinks.json` makes verification fail for all hosts.
+- The package name in the Dashboard must equal the installed build's `applicationId`, including any `applicationIdSuffix`. The SHA-256 must belong to the key that signed the installed build (see Platform testing notes).
 
-The package name in the Detour Dashboard (App Configuration tab) must match exactly what is in your app's `build.gradle` `applicationId` / `namespace`. A mismatch causes `assetlinks.json` verification to fail silently.
+### Custom scheme (optional)
 
----
+The Dashboard does not generate custom-scheme registration. Add a separate `<intent-filter>` (no `autoVerify`) to the same activity with the `VIEW` action, the `DEFAULT` and `BROWSABLE` categories, and `<data android:scheme="myapp" />`. The SDK processes scheme links only with `LinkProcessingMode.ALL` (the default). `myapp://products/42` returns the route `/products/42`.
 
-## SDK Setup
+Full version: https://detour.swmansion.com/docs/sdk/android/sdk-installation.md, section "Manifest integration"
 
-### 1. Store credentials
-
-`local.properties` (git-ignored):
-
-```
-DETOUR_API_KEY=your_publishable_key
-DETOUR_APP_ID=your_app_id
-```
-
-`app/build.gradle.kts`:
+## Initialize and handle links
 
 ```kotlin
-buildConfigField("String", "DETOUR_API_KEY", "\"${project.findProperty("DETOUR_API_KEY") ?: ""}\"")
-buildConfigField("String", "DETOUR_APP_ID",  "\"${project.findProperty("DETOUR_APP_ID")  ?: ""}\"")
-```
-
-### 2. Handle links in Activity
-
-```kotlin
+import android.content.Intent
+import android.os.Bundle
+import android.util.Log
+import androidx.appcompat.app.AppCompatActivity
 import com.swmansion.detour.Detour
 import com.swmansion.detour.DetourConfig
 import com.swmansion.detour.DetourDelegate
 import com.swmansion.detour.models.LinkResult
-import com.swmansion.detour.models.LinkType
 
 class MainActivity : AppCompatActivity() {
 
     private val detourDelegate = DetourDelegate(
         lifecycleOwner = this,
         config = DetourConfig(
-            apiKey = BuildConfig.DETOUR_API_KEY,
-            appId  = BuildConfig.DETOUR_APP_ID
+            apiKey = BuildConfig.DETOUR_API_KEY, // Publishable API Key from the Detour Dashboard
+            appId = BuildConfig.DETOUR_APP_ID,   // App ID from the Detour Dashboard
         ),
-        onLinkResult = { result -> handleLink(result) }
+        onLinkResult = { result -> handleLinkResult(result) },
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Detour.initialize(this, detourDelegate.config)
+        Detour.initialize(this, detourDelegate.config) // the delegate does not initialize the SDK
         detourDelegate.onCreate(intent)
     }
 
@@ -137,89 +125,89 @@ class MainActivity : AppCompatActivity() {
         detourDelegate.onNewIntent(intent)
     }
 
-    private fun handleLink(result: LinkResult) {
+    private fun handleLinkResult(result: LinkResult) {
         when (result) {
-            is LinkResult.Success        -> {
-                // result.type:     LinkType.DEFERRED | VERIFIED | SCHEME
-                // result.route:    "/articles/2?ref=campaign"
-                // result.pathname: "/articles/2"
-                // result.params:   mapOf("ref" to "campaign")
-                navigateTo(result.route, result.params)
-            }
-            is LinkResult.NoLink         -> { /* normal launch */ }
-            is LinkResult.NotFirstLaunch -> { /* deferred already consumed */ }
-            is LinkResult.Error          -> { Log.e("Detour", "Error", result.exception) }
+            // route: path and query without the app hash, for example "/products/42?ref=mail"
+            // type: LinkType.DEFERRED, LinkType.VERIFIED (App Link) or LinkType.SCHEME
+            is LinkResult.Success -> navigateTo(result.route, result.params)
+            is LinkResult.NotFirstLaunch -> Unit // the deferred lookup already ran for this install
+            is LinkResult.NoLink -> Unit         // no link, or an App Link over the plan's click limit
+            is LinkResult.Error -> Log.e("Detour", "Link error", result.exception)
         }
     }
+
+    private fun navigateTo(route: String, params: Map<String, String>) { /* map the route to the app's screens */ }
 }
 ```
 
-No `Application` class changes needed — `Detour.initialize` lives in `MainActivity.onCreate`.
+- Call `Detour.initialize` once per process; a second call logs a warning and changes nothing. It can go in `Application.onCreate()` instead if it runs before the first link is processed.
+- `onNewIntent` runs only when an existing instance receives the link (`singleTop` or `singleTask`). Keep `setIntent(intent)`.
+- `DetourDelegate` accepts any `LifecycleOwner`: `ComponentActivity` (Compose apps), `AppCompatActivity`, or `Fragment`.
+- Navigation library already handles App Links and scheme links: set `linkProcessingMode = LinkProcessingMode.DEFERRED_ONLY` (`com.swmansion.detour.models`) and call `Detour.getDeferredLink()` in `lifecycleScope.launch` instead of the delegate; see the usage page, section "Deferred-only flow". Without the delegate in general: `Detour.processLink(intent)` in `lifecycleScope.launch`. Java: `DetourConfig.Builder(apiKey, appId).build()`.
 
-### Deferred-only manual flow
-
-```kotlin
-lifecycleScope.launch {
-    val result = Detour.getDeferredLink()
-    if (result is LinkResult.Success) navigateTo(result.route, result.params)
-}
-```
-
----
-
-## Testing on Android 12+
-
-### Enabling App Links for debug builds
-
-On Android 12+, debug APKs installed via ADB have App Links user selection defaulting to Disabled. Enable it manually after each install:
-
-```bash
-adb shell pm set-app-links --package com.yourapp.package 2 all
-```
-
-This resets on every reinstall. Production Play Store installs enable it automatically.
-
-If App Links verification is stuck (status `1024 / NO_RESPONSE`), force it:
-
-```bash
-adb shell pm set-app-links --package com.yourapp.package 2 all
-# Then verify the status:
-adb shell pm get-app-links --package com.yourapp.package
-```
-
-### onNewIntent when app is already in background
-
-If the app is in the background when you tap an App Link, `onNewIntent` fires but the link context may not be ready yet, causing a `context is not ready` error. During development, **kill the app before testing** rather than using the back button to background it.
-
-### Deferred link testing rules
-
-1. Uninstall the app before clicking the link — clicking while installed resolves as App Link, not deferred
-2. Each test needs a fresh link — the same deferred link won't fire twice on the same device
-
----
+Full version: https://detour.swmansion.com/docs/sdk/android/sdk-usage.md, section "Delegate setup"
 
 ## Analytics
 
-Auto-initialized with `Detour.initialize()`.
-
 ```kotlin
-// Standard events — use DetourEventNames enum
-DetourAnalytics.logEvent(DetourEventNames.Purchase, mapOf("revenue" to 29.99, "currency" to "USD"))
-DetourAnalytics.logEvent(DetourEventNames.ViewItem, mapOf("item_id" to "article_2"))
+import com.swmansion.detour.analytics.DetourAnalytics
+import com.swmansion.detour.analytics.DetourEventNames
 
-// Custom / non-standard activity — use logRetention
-DetourAnalytics.logRetention("article_opened")
-DetourAnalytics.logRetention("app_open")
+DetourAnalytics.logEvent(DetourEventNames.Purchase, mapOf("value" to 9.99, "currency" to "USD"))
+DetourAnalytics.logRetention("day_7_return")
 ```
 
----
+- `logEvent` takes only a `DetourEventNames` value on Android. It has no `String` overload, so the app cannot log custom event names. Map each action to the closest enum value.
+- `data` is any Gson-serializable value (map, primitive, data class), at most 2,048 bytes as JSON.
+- `logRetention(name)` feeds the retention stream only. Give retention names the format `^[a-z0-9_]{1,64}$`. Do not use names that start with `af_` or `dt_`, and do not use `opened_via_universal_link`: these are reserved.
+- Do not log `DetourEventNames.OpenedViaUniversalLink`. The enum contains it, but the name is reserved: the SDK records App Link opens as clicks.
+- Do not call `logRetention("app_open")` and do not log `app_open` in any other way. `Detour.initialize` sends `app_open` itself.
+- Call analytics only after `Detour.initialize`. Earlier calls log `[Detour:ANALYTICS] Analytics not initialized` and are dropped.
 
-## Keeping this reference current
+Full version: https://detour.swmansion.com/docs/platform/fundamentals/analytics.md, section "Custom event names"
 
-If the user asks about the latest version, installation steps, or you suspect anything above may be outdated, fetch the live README:
+## Platform testing notes
 
+Deferred test on an emulator or a device. Each test needs a new click: uninstall, click, install, open.
+
+```bash
+adb uninstall com.example.app
+# With the app not installed, this opens the link in the browser and records the click:
+adb shell am start -a android.intent.action.VIEW -d "https://YOUR_ORG.godetour.link/APP_HASH/products/42"
+./gradlew :app:installDebug   # then open the app
 ```
-https://github.com/software-mansion-labs/android-detour/blob/main/README.md
+
+A build installed with adb or Android Studio has no Play Install Referrer, so the match is probabilistic. Expect `Success` with `type = DEFERRED`; a relaunch returns `NotFirstLaunch`.
+
+App Link and scheme link with the app installed, from a cold start and a warm start. Expect `type = VERIFIED` and `type = SCHEME`, both with the route `/products/42`. Keep `/APP_HASH` in the https URL: the intent filter matches only that prefix.
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "https://YOUR_ORG.godetour.link/APP_HASH/products/42" com.example.app
+adb shell am start -a android.intent.action.VIEW -d "myapp://products/42" com.example.app
 ```
 
-Cross-reference against the sections above and prefer the live README if they conflict.
+If an App Link opens the browser instead of the app (Android 12+):
+
+```bash
+curl -s https://YOUR_ORG.godetour.link/.well-known/assetlinks.json   # package and SHA-256 that Detour serves
+adb shell pm verify-app-links --re-verify com.example.app
+adb shell pm get-app-links com.example.app                            # expect: YOUR_ORG.godetour.link: verified
+```
+
+- Wait a few minutes after `--re-verify`. `none` means the verifier has not finished. Any other state, including a number of 1024 or higher (a verifier-specific error code), means the domain is not verified.
+- The usual cause is a Dashboard SHA-256 that does not belong to the key that signed the installed build. Android Studio run or `./gradlew installDebug`: `keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA256`. Any Google Play track: the Play App Signing key, not the upload key. Other builds: `./gradlew signingReport` (per variant) or `apksigner verify --print-certs app.apk`.
+- Do not force-approve the domain with `adb shell pm set-app-links --package com.example.app 2 all` or `pm set-app-links-user-selection`. That opens links on this one device only and hides a wrong fingerprint, so links keep failing for users.
+- Logs: `adb logcat | grep -i detour`. An App Link over the plan's click limit returns `NoLink` and logs `[Detour:CLICK_LIMIT_ERROR]`.
+
+Full version: https://detour.swmansion.com/docs/sdk/android/testing.md, section "App Link verification and the SHA-256 fingerprint"
+
+## Check the installed SDK
+
+```bash
+grep -rn "detour-sdk" --include='*.gradle' --include='*.kts' --include='*.toml' .   # declared version
+find ~/.gradle/caches/modules-2/files-2.1/com.swmansion.detour/detour-sdk -name "*.aar" -o -name "*-sources.jar"
+unzip -o <path-to>/detour-sdk-<version>.aar classes.jar -d /tmp/detour-sdk
+javap -cp /tmp/detour-sdk/classes.jar com.swmansion.detour.analytics.DetourAnalytics
+```
+
+The SDK is an AAR in the Gradle cache. Read the `-sources.jar` if Gradle downloaded it; otherwise list signatures with `javap`. Public classes: `com.swmansion.detour` (`Detour`, `DetourConfig`, `DetourDelegate`), `com.swmansion.detour.models` (`LinkResult`, `LinkType`, `LinkProcessingMode`, `ShortLinkResponse`), `com.swmansion.detour.analytics` (`DetourAnalytics`, `DetourEventNames`), `com.swmansion.detour.storage` (`DetourStorage`). If `javap` shows a `logEvent(java.lang.String, …)` overload, the installed version accepts custom event names.

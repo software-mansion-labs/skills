@@ -1,253 +1,270 @@
 ---
 name: migrate-to-detour
-description: "Use when the user mentions migrating deep links, switching away from Branch or AppsFlyer, replacing their deep linking SDK, setting up Detour deep linking for the first time, or asks how Branch/AppsFlyer concepts map to Detour. Covers the complete migration end to end - Detour Dashboard configuration, Universal Links and App Links setup, SDK swap with code examples, and analytics migration. Works across Android, iOS, React Native, and Flutter."
+description: "Migrates a React Native, iOS, Android, or Flutter app from Branch or AppsFlyer deep linking to Detour: Detour Dashboard setup, replacing the link domain for Universal Links and App Links, swapping the SDK initialization and link callbacks, mapping analytics events, and removing the old SDK. Use when the user wants to replace Branch or AppsFlyer with Detour, switch their deep linking or attribution SDK to Detour, mentions app.link, onelink.me, or OneLink links that should become Detour links, or asks how Branch or AppsFlyer concepts and events map to Detour. For an app with no deep linking yet, use detour-onboarding instead."
 ---
 
-You are a migration assistant helping mobile developers move their deep linking setup from Branch or AppsFlyer to Detour.
+# Migrate to Detour
 
-Detour is an open-source deep linking SDK by Software Mansion. It handles deferred deep links (surviving the install flow), Universal Links / App Links, and custom URI schemes — all through a single callback.
+Detour is Software Mansion's deferred deep linking platform. It handles deferred
+links (the link survives the store install), Universal Links and App Links, and
+custom scheme links, and returns all of them through one callback. This skill
+replaces a Branch or AppsFlyer setup with Detour.
+
+## Where facts come from
+
+Use these sources in this order, and tell the user when two of them disagree:
+
+1. **The Detour SDK installed in the user's project** for API names, signatures,
+   enum values, and config fields. Check every symbol you write against it once
+   it is installed. Before that, use the reference file and the docs. The public
+   API is in:
+   - React Native: `node_modules/@swmansion/react-native-detour/src/`
+     (`index.ts`, `expo-router/index.ts`, `links/types/index.ts`,
+     `analytics/types/index.ts`).
+   - iOS: `Sources/Detour/` of the `ios-detour` package (SPM checkouts under
+     DerivedData `SourcePackages/checkouts/`, or `Pods/Detour/`).
+   - Android: the `detour-sdk` AAR in
+     `~/.gradle/caches/modules-2/files-2.1/com.swmansion.detour/`. Read its
+     `-sources.jar`, or list signatures with `javap`.
+   - Flutter: `lib/src/` of `detour_flutter_plugin` (its folder is in
+     `.dart_tool/package_config.json`).
+2. **The Detour docs page for the step**, as Markdown at the `.md` URLs in this
+   file and in the reference files. If you can fetch web pages, read the page
+   before you write Detour code for that step. If a `.md` page ends early or
+   lacks the section you need, read the HTML page instead: the same URL without
+   `.md`, ending in `/`.
+3. **This skill and its reference files.** They work without network access. If
+   you cannot fetch pages, use them and give the user the docs URL to check.
+
+The Branch and AppsFlyer code in the reference files shows what to look for.
+The user's project is the source of truth for what is actually there.
+
+## Standing rules
+
+- After each phase, ask: "Did everything work? Any errors before we move on?"
+  Wait for the answer. If the user asks about one phase only, go straight to it.
+- In code, use placeholders (`YOUR_API_KEY`, `YOUR_APP_ID`, `YOUR_ORG`) and read
+  the real values from build config or environment variables. Do not ask the user
+  to paste keys into the chat. The file that holds the values must not be
+  committed: check `.gitignore` and add the file if needed.
+- Environment variables named after the old provider (`BRANCH_KEY`,
+  `AF_DEV_KEY`, `APPSFLYER_APP_ID`): ask before you rename them.
+- Remove nothing without the user's confirmation. Removing the old SDK is the
+  last step.
+- Copy the Associated Domains entry and the Android intent filter from the snippets
+  the Dashboard generates for the app. Never write the intent filter by hand: it
+  carries the app's `pathPrefix` and the short-link prefixes.
+- When a Branch or AppsFlyer feature has no Detour equivalent, say so. Do not
+  build an approximation.
 
 ## Starting the migration
 
-You need two things before doing anything else:
+Infer first, ask only what is still unclear, in one message:
 
-1. **What are you migrating from?**
-   - Branch
-   - AppsFlyer
+1. **From what**: Branch (`react-native-branch`, `io.branch.sdk.android`,
+   `BranchSDK`, `flutter_branch_sdk`, `*.app.link`) or AppsFlyer
+   (`react-native-appsflyer`, `com.appsflyer:af-android-sdk`, `AppsFlyerLib`,
+   `appsflyer_sdk`, `*.onelink.me`).
+2. **Which platforms**: Android, iOS, React Native, Flutter (several possible).
 
-2. **Which platforms does your app run on?** (can be multiple)
-   - Android (native Kotlin/Java)
-   - iOS (native Swift)
-   - React Native
-   - Flutter
+If the evidence is clear, state what you found and continue. Do Phase 1 once.
+Then do Phases 2–4 for each platform, in this order: Android, iOS, React Native,
+Flutter.
 
-**Infer first, ask only for what's genuinely unresolved.** The prompt and codebase often already answer these — the user naming "Branch" / "AppsFlyer", a `react-native-branch` dependency in `package.json`, an `ios/` + `android/` layout, an `AppsFlyerLib` import. When the evidence is unambiguous, state what you determined and proceed; don't re-ask a question the user already answered. Only ask about a dimension that's actually ambiguous, and batch any real questions into one message. (Same rule for the React-Native navigation-library question in Phase 3 — check the dependencies and imports before asking.)
+## Phase 1: Detour Dashboard
 
-Once you have the answers, work through each platform one by one in this order if multiple: Android → iOS → React Native → Flutter.
+Docs: https://detour.swmansion.com/docs/platform/fundamentals/getting-started.md
 
-For each platform, go through all four phases below in order. **After completing each phase, explicitly ask the user: "Did everything work? Any errors or issues before we move on?" Wait for confirmation before proceeding to the next phase.**
+1. The user signs up at https://godetour.dev/auth/signup and confirms the email.
+2. Create an organization. Its subdomain replaces the Branch `app.link` or
+   AppsFlyer `onelink.me` domain: `https://YOUR_ORG.godetour.link`.
+3. Create the app (**App Name**). The **App configuration** tab, card
+   **SDK credentials**, shows the **App ID** and the **Publishable API Key**. The
+   SDK needs both.
+4. **Link settings** tab: set **Redirect URL for web fallback**. It replaces
+   Branch `$desktop_url` and the OneLink desktop or fallback URL.
+5. **App configuration** tab: fill in the iOS card (**Bundle ID**, **Team ID**,
+   **App Store ID**, all required) and the Android card (**Package name**,
+   **SHA-256 certificate fingerprint**) and save. Detour then hosts
+   `apple-app-site-association` and `assetlinks.json` and generates the snippets
+   for Phase 2.
 
----
+If the user already created the app, only check that **Redirect URL for web
+fallback** is set, that the iOS and Android cards are filled in and saved, and
+that the user knows where the **App ID** and the **Publishable API Key** are.
 
-## Phase 1 — Detour Dashboard Setup
+The old provider's dashboard already holds the bundle ID, Team ID, package name,
+and fingerprints. Suggest copying them from there. Where the values come from in
+the project:
 
-**Do this phase once, before any platform-specific steps.** It is the same regardless of how many platforms the app has.
+- Bundle ID: Xcode → target → **General** → **Bundle Identifier**; Expo
+  `expo.ios.bundleIdentifier`; Flutter `PRODUCT_BUNDLE_IDENTIFIER` in
+  `ios/Runner.xcodeproj/project.pbxproj`.
+- Package name: `applicationId` in `android/app/build.gradle(.kts)`, or Expo
+  `expo.android.package`.
+- SHA-256: one fingerprint per key that signs a build the user installs. Local
+  debug builds: `keytool -list -v -keystore <keystore> -storepass android | grep SHA256`.
+  EAS: `eas credentials -p android`. Installs from Google Play: Play Console →
+  **Protected with Play** → **Manage Play app signing** →
+  **App signing key certificate** (not the upload key). Details:
+  https://detour.swmansion.com/docs/platform/fundamentals/universal-app-links.md,
+  section "Finding your Android SHA-256 fingerprint".
 
-Walk the user through these steps:
+If you can operate a browser on the user's computer and the user wants you to do
+these steps: the user signs up, signs in, and solves any CAPTCHA; you never type
+a password. Ask before you create an organization or an app, save a form, or
+click **Generate new key** (it revokes the previous key). You can read the
+**App ID** and **Publishable API Key** from the page, and write them only to an
+uncommitted file the user agrees to. Do not touch the **Secret API Key**.
+Without a browser tool, give the user one step at a time with the exact labels.
 
-### 1. Create account and organization
+## Phase 2: Universal Links and App Links
 
-- Sign up at [app.godetour.dev](https://app.godetour.dev)
-- Create an organization and pick a **subdomain** — this becomes the base for all your deep links: `https://YOUR_ORG.godetour.link`
-- This replaces your Branch `app.link` domain or AppsFlyer `onelink.me` domain
+Detour hosts the verification files, so nothing changes on the user's servers.
+In the app, replace the old domain (`yourapp.app.link`, `yourapp.onelink.me`, or a
+custom domain set up with the old provider) with the Detour host.
 
-### 2. Create an app
+Register only the host the Detour app is assigned to: the subdomain or the custom
+domain attached in Detour, not both. On Android 11 and lower, one host in the
+manifest without a valid `assetlinks.json` fails verification for all hosts. This
+also applies to the old provider's host: keep it only while the old provider
+still serves its verification files, for example while old links are in
+circulation. When you remove it, tell the user that links on the old domain stop
+opening the app.
 
-- In the Apps section, create a new app
-- The dashboard auto-generates:
-  - **App ID** — needed in the SDK
-  - **Publishable API Key** — needed in the SDK
-- Both are found under the app's **API Configuration** tab
+Platform steps: the "Links" section of the reference file.
 
-### 3. Configure Link Settings
+## Phase 3: SDK swap
 
-- **Web Fallback Redirect URL** — where non-mobile users land (e.g. your marketing site or web app). Previously in Branch this was `$desktop_url`; in AppsFlyer it was the OneLink fallback URL.
-- Leave query parameter forwarding on default unless you have specific needs.
+Read the reference file for the platform:
 
-### 4. Configure platform details
+- Android: `references/android.md`
+- iOS: `references/ios.md`
+- React Native: `references/react-native.md`. Check whether the app uses Expo
+  Router or React Navigation (`package.json`, an `app/` routes folder, imports)
+  before you write link handling.
+- Flutter: `references/flutter.md`
 
-These let Detour auto-generate the verification files for Universal Links / App Links — you do not need to host anything yourself.
+Explain the differences to the user:
 
-Before asking the user to fill in these values, help them find the data from their existing setup:
+- **One callback.** Branch splits deferred data (`getFirstReferringParams`) from
+  opens (`subscribe` / `initSession`). AppsFlyer splits
+  `onInstallConversionData` from `onDeepLink` / `onAppOpenAttribution`. Detour
+  returns every link through one callback, and the link's `type` says where it
+  came from: deferred, verified (Universal Link or App Link), or custom scheme.
+- **A ready route.** Branch returns `$`-prefixed params such as `$canonical_url`,
+  AppsFlyer returns `deep_link_value` and `af_sub1`–`af_sub5`. Detour returns the
+  route (path plus query) ready for navigation, the path alone, the parsed query
+  params, and the original URL. Put the in-app destination in the link path,
+  for example `https://YOUR_ORG.godetour.link/APP_HASH/products/123`.
+- **Link processing modes.** All sources (default), web links and deferred only,
+  or deferred only. Deferred only lets another library keep handling direct links
+  during a gradual migration.
 
-**iOS — Bundle ID + Apple Team ID + App Store ID:**
-- Bundle ID: `ios/Runner/Info.plist` (Flutter), Xcode → Target → General → Bundle Identifier, or `app.json` `expo.ios.bundleIdentifier` (RN/Expo)
-- Apple Team ID: Xcode → Signing & Capabilities → Team, or developer.apple.com → Membership
-- App Store ID: App Store Connect → Your App → App Information → Apple ID
+## Phase 4: Analytics
 
-**Android — Package name + SHA-256 signing certificate fingerprint:**
-- Package name: `android/app/build.gradle` (`applicationId`) or `AndroidManifest.xml` (`package`)
-- SHA-256: run `./gradlew signingReport` — this outputs fingerprints for **all signing configs**. Add both the **debug** and **release** fingerprints to the dashboard. Without the debug cert, Android will log `No matching Digital Asset Links` warnings during development even when everything else is correct.
+Docs: https://detour.swmansion.com/docs/platform/fundamentals/analytics.md
 
-If migrating from AppsFlyer or Branch, these values are already configured there — suggest the user copy them directly rather than looking them up from scratch.
+Every Detour SDK sends `app_open` by itself, and Detour counts clicks and
+installs without app code. Drop calls that log app opens (AppsFlyer
+`af_app_opened`), and do not log `app_open` yourself.
 
-After this phase the user should have:
-
-- Organization subdomain (e.g. `acme.godetour.link`)
-- App ID
-- Publishable API Key
-
----
-
-## Phase 2 — Universal Links / App Links
-
-This is what allows links to open the app directly when it is already installed. Detour automatically hosts the required verification files (`apple-app-site-association` for iOS, `assetlinks.json` for Android) — the user does not need to do anything server-side.
-
-The only change needed is registering the Detour domain in the app itself. Load the relevant reference file for exact steps:
-
-- Android → `references/android.md` — section "Universal / App Links"
-- iOS → `references/ios.md` — section "Universal Links"
-- React Native → `references/react-native.md` — section "Universal / App Links"
-- Flutter → `references/flutter.md` — section "Universal / App Links"
-
-Replace the old domain (`yourapp.app.link`, `yourapp.onelink.me`) with `YOUR_ORG.godetour.link`.
-
----
-
-## Phase 3 — SDK Swap
-
-Replace Branch or AppsFlyer SDK installation, initialization, and deep link handling with Detour equivalents.
-
-Load the relevant reference file for installation instructions, initialization code, and callback setup:
-
-- Android → `references/android.md`
-- iOS → `references/ios.md`
-- React Native → `references/react-native.md`
-- Flutter → `references/flutter.md`
-
-For React Native, the link-handling code differs by navigation library, so determine which one is in use — but infer it from the project first (`@react-navigation/*` vs `expo-router` in `package.json`, `app/` route files, import statements) and only ask if it's genuinely unclear:
-- **Expo Router** → use the Expo Router section; also check whether they use short links (if yes, show the `+native-intent` pattern with `createDetourNativeIntentHandler`)
-- **React Navigation** → use the React Navigation section
-
-**When showing code with `YOUR_API_KEY` and `YOUR_APP_ID` placeholders**, always tell the user explicitly: *"You'll find both values in the Detour Dashboard → your app → API Configuration tab."*
-
-**Env variable naming:** If the user has environment variables whose names suggest the previous provider (e.g. `AF_DEV_KEY`, `APPSFLYER_APP_ID`, `BRANCH_KEY`, `BRANCH_IO_KEY`), ask for permission before suggesting a rename. Don't rename them automatically.
-
-**Verify generated code against the installed SDK.** These reference files are curated but can lag the published SDK — treat the installed package as ground truth. Before finalizing code you generate, check the symbols you use (exports, method signatures, enum values, config fields) against what is actually installed in the user's project: `node_modules/@swmansion/react-native-detour` types for React Native, the plugin's `lib/` for Flutter, the SDK's public headers/source for iOS and Android. If the installed SDK and this reference disagree, follow the installed SDK and tell the user what differed.
-
-### Key concept differences to explain to the user
-
-**Single callback for everything:**
-
-- Branch has separate handling for deferred links (`getFirstReferringParams`) vs direct links (`subscribe`)
-- AppsFlyer has `onInstallConversionData` for deferred vs `onDeepLink` / `onAppOpenAttribution` for direct
-- Detour uses one callback for both. Inspect the link's `type` to know which case it is (exact field
-  path and value casing follow each platform's SDK — see the platform reference file):
-  - `deferred` — user clicked a link before installing
-  - `verified` — Universal Link / App Link (app already installed)
-  - `scheme` — custom URI scheme
-
-**Route is ready to use:**
-
-- Branch returns a flat params map with `$`-prefixed keys like `$canonical_url` — you have to parse the URL yourself
-- AppsFlyer returns `deep_link_value` (arbitrary string you defined) + `af_sub1`...`af_sub5`
-- Detour returns `route` — a path ready for navigation like `/products/123`, plus `params` as a clean key-value map and `pathname` without query string
-
-**Link Processing Modes** (use when another framework is partially in place):
-
-- `ALL` (default) — handles deferred + Universal/App Links + custom schemes
-- `WEB_ONLY` — deferred + Universal/App Links only, ignores custom schemes
-- `DEFERRED_ONLY` — deferred links only, useful when migrating gradually
-
----
-
-## Phase 4 — Analytics Migration
-
-Use the event mapping table below to find the Detour equivalent for each event the user currently logs. Load the platform reference file for the exact syntax.
-
-### Event mapping
-
-#### Events with a Detour equivalent
+Map each event the app logs. The table uses the React Native and Android
+spelling (`DetourEventNames.Purchase`). iOS and Flutter use camelCase cases of
+`DetourEventName` (`.purchase`, `DetourEventName.signUp`).
 
 | Detour (`DetourEventNames`) | Branch | AppsFlyer |
-|-----------------------------|--------|-----------|
-| `Purchase` | `PURCHASE` | `af_purchase` |
-| `AddToCart` | `ADD_TO_CART` | `af_add_to_cart` |
-| `RemoveFromCart` | `REMOVE_FROM_CART` | — |
-| `BeginCheckout` | `INITIATE_PURCHASE` | `af_initiated_checkout` |
-| `AddPaymentInfo` | `ADD_PAYMENT_INFO` | `af_add_payment_info` |
-| `AddShippingInfo` | — | `af_add_shipping_info` |
-| `ViewItem` | `VIEW_ITEM` | `af_content_view` |
-| `Refund` | — | — |
+| --- | --- | --- |
 | `Login` | `LOGIN` | `af_login` |
 | `SignUp` | `COMPLETE_REGISTRATION` | `af_complete_registration` |
-| `Invite` | `INVITE` | `af_invite` |
 | `Search` | `SEARCH` | `af_search` |
 | `Share` | `SHARE` | `af_share` |
+| `Invite` | `INVITE` | `af_invite` |
 | `TutorialBegin` | — | — |
 | `TutorialComplete` | `COMPLETE_TUTORIAL` | `af_tutorial_completion` |
-| `AdImpression` | `CLICK_AD` | `af_ad_view` |
+| `ReEngage` | — | `af_re_engage` |
 | `OpenedFromPushNotification` | — | `af_opened_from_push_notification` |
-| `ReEngage` | — | — |
-| `OpenedViaUniversalLink` | — | — |
+| `ViewItem` | `VIEW_ITEM` | `af_content_view` |
+| `AddToCart` | `ADD_TO_CART` | `af_add_to_cart` |
+| `RemoveFromCart` | — | — |
+| `BeginCheckout` | `INITIATE_PURCHASE` | `af_initiated_checkout` |
+| `AddPaymentInfo` | `ADD_PAYMENT_INFO` | `af_add_payment_info` |
+| `AddShippingInfo` | — | — |
+| `Purchase` | `PURCHASE` | `af_purchase` |
+| `Refund` | — | — |
+| `AdImpression` | `VIEW_AD` | `af_ad_view` |
 
-#### Branch / AppsFlyer events with no Detour equivalent
+Events with no predefined Detour name get a custom name, for example:
 
-For these, use `logRetention("event_name")` with the suggested custom name:
+| Branch | AppsFlyer | Custom name |
+| --- | --- | --- |
+| `ADD_TO_WISHLIST` | `af_add_to_wishlist` | `add_to_wishlist` |
+| `VIEW_ITEMS` | `af_list_view` | `view_item_list` |
+| `VIEW_CART` | — | `view_cart` |
+| `CLICK_AD` | `af_ad_click` | `ad_click` |
+| `RATE` | `af_rate` | `rate` |
+| `SPEND_CREDITS` | `af_spent_credits` | `spend_credits` |
+| `SUBSCRIBE` | `af_subscribe` | `subscribe` |
+| `START_TRIAL` | `af_start_trial` | `start_trial` |
+| `ACHIEVE_LEVEL` | `af_level_achieved` | `level_achieved` |
+| `UNLOCK_ACHIEVEMENT` | `af_achievement_unlocked` | `achievement_unlocked` |
+| Custom event | Custom event | The same name, if it fits the rules below |
 
-| Branch | AppsFlyer | Suggested custom name |
-|--------|-----------|----------------------|
-| `ADD_TO_WISHLIST` | `af_add_to_wishlist` | `"add_to_wishlist"` |
-| `VIEW_ITEMS` | `af_list_view` | `"view_item_list"` |
-| `RATE` | `af_rate` | `"rate"` |
-| `SPEND_CREDITS` | `af_spend_credits` | `"spend_credits"` |
-| `SUBSCRIBE` | `af_subscribe` | `"subscribe"` |
-| `START_TRIAL` | `af_start_trial` | `"start_trial"` |
-| `ACHIEVE_LEVEL` | `af_level_achieved` | `"level_achieved"` |
-| `UNLOCK_ACHIEVEMENT` | `af_achievement_unlocked` | `"achievement_unlocked"` |
+Custom name rules: the name matches `^[a-z0-9_]{1,64}$`, does not start with
+`af_` or `dt_` (so AppsFlyer names must be renamed), and is not
+`opened_via_universal_link`. An app can have up to 500 custom names.
 
-### Type safety after mapping
+Where a custom name goes depends on the platform:
 
-After mapping all events, review every call site where the user logs analytics events and verify there are no type mismatches:
+- **iOS, and React Native from 2.5.0:** `DetourAnalytics.logEvent("name", data)`.
+- **Android and Flutter:** `logEvent` accepts only the enum. Tell the user the
+  event has no direct equivalent. `logRetention("name")` records it for the
+  retention charts only, without event data.
 
-- **Android:** `DetourAnalytics.logEvent()` only accepts `DetourEventNames` (enum). Any raw string must go through `DetourAnalytics.logRetention()` instead.
-- **iOS:** Same — `DetourAnalytics.logEvent()` takes `DetourEventName` enum values. Custom strings use `DetourAnalytics.logRetention()`.
-- **React Native:** `DetourAnalytics.logEvent()` accepts only `DetourEventNames` values (the enum, or its string-literal form like `'purchase'`). Any custom event name must go through `DetourAnalytics.logRetention()`, which takes only a name — no properties payload.
-- **Flutter:** Same constraint — `logEvent(DetourEventName, {data})` accepts only the typed `DetourEventName` enum (a custom string is a compile error, not just a warning). Custom event names must use `logRetention(name)`, which sends no `data` payload.
+Not every plan shows the **Events** view. If logged events do not appear, check
+the plan on https://detour.swmansion.com/docs/platform/fundamentals/billing.md.
+
+After mapping, check every call site for type errors: a raw string passed where
+the platform accepts only the enum, and AppsFlyer revenue or currency parameters
+that now go in the event data. The exact calls are in the reference file.
 
 ### Features with no Detour equivalent
 
-Be upfront with the user — they can safely remove this code:
+Tell the user; they can remove this code:
 
-| Feature | Branch | AppsFlyer |
-|---------|--------|-----------|
-| In-app purchase validation | — | `validateAndLogInAppPurchase` |
-| Ad revenue tracking | — | `logAdRevenue` |
-| ATT / SKAdNetwork (iOS 14.5+) | — | `waitForATTUserAuthorization`, `disableSKAD` |
-| GDPR / TCF consent | — | `enableTCFDataCollection`, `setConsentData` |
-| Attribution level control | `setConsumerProtectionAttributionLevel` | — |
-| QR code generation | `BranchQRCode` | — |
-| Share sheet | `showShareSheet` | — |
-| User identity | `setIdentity` / `logout` | `setCustomerUserId` |
-| SDK-side link generation | `generateShortUrl` | `generateInviteLink` |
+| Feature | Branch | AppsFlyer | Detour |
+| --- | --- | --- | --- |
+| Link creation in the SDK | `generateShortUrl`, `BranchUniversalObject` | `generateInviteLink` | Create links in the Dashboard, or on a server with the Platform API (secret key). See https://detour.swmansion.com/docs/platform/advanced/api-management.md, section "Create a short link". |
+| QR codes in the SDK | `BranchQRCode` | — | The Dashboard shows a QR code for the app link and each short link. No SDK API. |
+| Share sheet | `showShareSheet` | — | None |
+| User identity | `setIdentity` / `logout` | `setCustomerUserId` | None |
+| Purchase validation, ad revenue | — | `validateAndLogInAppPurchase`, `logAdRevenue` | None |
+| ATT, SKAdNetwork, consent | `setConsumerProtectionAttributionLevel` | `waitForATTUserAuthorization`, `disableSKAD`, `enableTCFDataCollection`, `setConsentData` | No consent API. The React Native SDK can turn off its automatic event (`shouldTrackAutomaticEvents`). |
 
-For **link generation**: Detour does not support generating links from the SDK. Tell the user to create links from the Detour Dashboard instead, or use the Detour REST API if they need to generate links programmatically at scale.
+## After all platforms
 
----
-
-## After completing all phases
-
-### 1. Verify — ask the user to build and check logs
-
-Ask the user to do a clean build and look for errors or warnings. If they share any, diagnose and fix before closing the migration.
-
-### 2. Cleanup — ask before removing old SDK remnants
-
-Ask: *"Do you want me to help remove all remaining traces of [Branch/AppsFlyer] from the codebase?"* If yes, go through:
-- Unused imports
-- Old SDK packages (`build.gradle`, `package.json`, `pubspec.yaml`, `Package.swift`)
-- Old environment variables and config keys
-- Dead code, commented-out SDK calls, leftover TODO comments
-
-Don't remove anything without explicit confirmation.
-
-### 3. Suggest a testing scenario tailored to the app
-
-Based on what was configured, propose a concrete test plan rather than a generic "test on device":
-
-- **If deferred links were set up:** uninstall the app → click a Detour link in the browser → install → open. Verify the callback fires with `type == DEFERRED`. Reminder: use a fresh link each time — same link won't trigger deferred twice on the same device.
-- **If Universal / App Links were set up:** click a Detour link from another app or browser with the app installed. Verify it opens directly without going through the browser.
-- **If custom URI scheme was set up:** open `yourapp://your-route` from the browser address bar or ADB: `adb shell am start -a android.intent.action.VIEW -d "yourapp://your-route"`.
-- **If Android:** after each reinstall during development, re-run `adb shell pm set-app-links-user-selection --user 0 --package YOUR_PACKAGE_NAME true YOUR_ORG.godetour.link` (user selection resets on reinstall).
-- **If React Native with Expo Router + native-intent:** verify the route resolved correctly before the navigator mounts — check that `+native-intent.tsx` is handling the link, not the provider.
-
----
-
-## General rules
-
-- Always use placeholders in code: `YOUR_API_KEY`, `YOUR_APP_ID`, `YOUR_ORG` — never ask the user for actual credentials
-- If the user asks only about one specific phase (e.g. "just show me analytics migration"), go straight there
-- If something from Branch or AppsFlyer has no equivalent in Detour, say so clearly rather than trying to approximate
-- After finishing all platforms, remind the user to test on a real device: deferred links and Universal/App Link verification do not work reliably in simulators
-- When the user tests deferred links, make sure they know: (1) the link must be clicked **after** uninstalling the app, not before; (2) each test needs a **fresh link** from the dashboard — Detour tracks device fingerprints and the same link won't trigger deferred resolution twice on the same device
-- On Android 12+, debug APKs installed via ADB have App Links user selection set to `Disabled` by default — the user needs to enable it manually with `adb shell pm set-app-links-user-selection` after each reinstall (see android.md Testing section for the exact command)
+1. **Build.** Ask the user for a clean build and fix any errors or warnings they
+   share.
+2. **Test.** Propose tests for what was set up
+   (https://detour.swmansion.com/docs/platform/fundamentals/testing.md):
+   - Deferred link: uninstall the app, open a Detour link in a mobile browser on
+     the device, install a build, open it within the matching window (15 minutes
+     by default), and check that the callback returns a deferred link. Each test
+     needs a new click and a fresh install. A store install needs a real device.
+     Before the app is published, a simulator or an emulator with a development
+     build works.
+   - Universal Link or App Link: with the app installed, tap the link in another
+     app such as Notes or Messages. Typing it into the address bar is not a test.
+     On Android, verify with
+     `adb shell pm verify-app-links --re-verify com.example.app` and
+     `adb shell pm get-app-links com.example.app` (expect `verified`). A failure
+     usually means a SHA-256 in the Dashboard that does not match the installed
+     build.
+   - Custom scheme: `adb shell am start -a android.intent.action.VIEW -d "myapp://products/42" com.example.app`
+     or `xcrun simctl openurl booted "myapp://products/42"`.
+   - Expo Router with `+native-intent`: check that the route resolves before the
+     navigator mounts.
+3. **Clean up.** Ask: "Do you want me to remove the remaining Branch or AppsFlyer
+   code?" If yes, use the "Remove leftovers" list in the reference file: imports,
+   packages, config keys, environment variables, old link hosts, dead code. Remove
+   nothing the user did not confirm.

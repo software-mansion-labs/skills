@@ -5,7 +5,7 @@ Production-quality animation patterns for React Native apps using Reanimated 4 o
 ## Contents
 
 - Choosing: Decision Tree; CSS feature availability
-- CSS: Shared rules for CSS transitions and animations (Callbacks, Reduced motion); CSS Transitions (Simple gesture feedback, Discrete properties, Rules); CSS Animations (Mount animations, Multiple animations, Defining keyframes, Rules)
+- CSS: Shared rules for CSS transitions and animations (Callbacks, Reduced motion); CSS Transitions (Simple gesture feedback, Discrete properties, Rules); CSS Animations (Mount animations, Multiple animations, Defining keyframes, Rules); CSS: symptoms and fixes
 - Shared values and any approach: Shared Value Animations; Animating Text; Infinite Animations; Prefer Non-Layout Properties; Supported Style Properties; Threading: scheduleOnRN instead of runOnJS
 
 Other files: **`animation-functions.md`** (animation function APIs and core hooks), **`layout-animations.md`** (entering/exiting and layout transition animations), **`scroll-and-events.md`** (scroll-driven animations and event-based patterns), **`canvas-animations.md`** (canvas animations with Skia: high element counts, sprites, path morphing), **`gpu-animations.md`** (GPU shader animations: particles, noise, SDF, physics, 3D), **`animations-performance.md`** (performance tuning and feature flags).
@@ -357,6 +357,22 @@ function Dot() {
 - For infinite CSS animations, set `animationIterationCount: 'infinite'`. The animation stops automatically on unmount — no manual cleanup needed.
 - Negative delays start the animation partway through its cycle.
 - Pause and resume with `animationPlayState: 'paused'` / `'running'`.
+
+---
+
+## CSS: symptoms and fixes
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The view jumps to the new value | `transitionDuration` is not set (the default is `0`), or the two values are not the same kind (`300` and `'auto'`) | Set `transitionDuration` (CSS Transitions, Rules); the same kind of value on both sides (Shared rules) |
+| A keyword property (`flexDirection`, `display`) changes at once | Discrete properties do not tween | `transitionBehavior: 'allow-discrete'`, or a layout transition (Discrete properties) |
+| Nothing animates when the view mounts, or the first frame shows the resting value | A transition never runs on mount; CSS attaches after the first paint | A CSS animation with the start value in the static style too (Mount animations) |
+| Nothing animates after a shared value write | A shared value written on the UI thread does not re-render | Drive the transition from React state or a prop (CSS Transitions) |
+| The view snaps back when the animation ends | `animationFillMode` is `'none'` by default | `animationFillMode: 'forwards'` (Mount animations) |
+| The animation restarts on each render | `css.keyframes()` is called inside the component | Call it once at module scope (Defining keyframes) |
+| An error when the style uses `Easing` | The `Easing` object of `withTiming` is not a CSS timing function | A named timing function, `cubicBezier()`, `steps()` or `linear()` (Shared rules) |
+| `onCSSAnimationEnd` never fires | An infinite animation never ends | Use `onCSSAnimationCancel` (Callbacks) |
+| No transition events with reduced motion | A transition whose duration plus delay is `0` is removed | Shorten to `1`, never `0` (Reduced motion) |
 
 ---
 

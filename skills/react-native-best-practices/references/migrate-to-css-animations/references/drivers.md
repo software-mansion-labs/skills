@@ -44,15 +44,13 @@ Each gesture in a composed gesture has its own `runOnJS`. Decide per gesture. Bo
 
 A press pair belongs to question 8, which names its CSS form. This means `onPressIn`/`onPressOut`, or a Tap or LongPress gesture's `onBegin`/`onFinalize`, writing the pressed and rest values of a property on the component that owns the style. A Pan or Pinch activate/deactivate pair is not a press. Classify it here.
 
-Gesture callbacks run the same way in Gesture Handler 2 and 3. They run on the UI thread when the callbacks are worklets and `runOnJS` is neither literal `true` nor a shared value holding `true`. Otherwise, use the JS thread rules below.
+Gesture callbacks run on the UI thread when they are worklets and `runOnJS` is not `true`. Otherwise, use the JS thread rules below. In a Gesture Handler 3 hook, `runOnJS` can also be a shared value: the callbacks run on the JS thread while it holds `true`. A hook with `disableReanimated: true` runs its callbacks on the JS thread.
 
 Callback form matters:
 
-- A builder (`Gesture.Pan().onStart(...)`) needs every callback to be a worklet. One plain callback moves all callbacks to the JS thread.
-- A Gesture Handler 3 hook (`usePanGesture({ onActivate, onUpdate, onDeactivate })`) rejects a mix of plain callbacks and worklets. All its callbacks run on one thread.
-- Inline builder callbacks are worklets on every Reanimated 4.x.
-- Inline Gesture Handler 3 hook callbacks are worklets from `react-native-worklets` 0.7.0, which Reanimated 4.2.0 and later require. Reanimated 4.1.x also accepts it, so read the installed `react-native-worklets` version there. Before that, they are plain functions unless marked `'worklet'`. A hook with those plain callbacks runs on the JS thread.
-- A callback defined elsewhere, such as an import or prop, is a worklet only when marked `'worklet'`.
+- Callbacks written inline in a hook (`usePanGesture({ onActivate, onUpdate, onDeactivate })`) or in one builder chain (`Gesture.Pan().onStart(...)`) are worklets. The Babel plugin marks them.
+- A callback defined elsewhere, such as a variable, an import, a prop, or a function in `useCallback` or `useMemo`, is a worklet only when marked `'worklet'`. So is a builder callback added outside the chain (`gesture.onBegin(...)`).
+- Without `runOnJS: true`, do not mix plain callbacks and worklets in one gesture. A builder with a mix runs all its callbacks on the JS thread and logs an error. A hook with a mix throws an error in a development build.
 
 Gesture Handler 3 hooks have no `onChange`; its fields are in `onUpdate`. Builders keep their callback names in both versions.
 

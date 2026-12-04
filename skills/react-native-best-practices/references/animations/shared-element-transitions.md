@@ -38,7 +38,7 @@ Read the installed version in `node_modules/react-native-reanimated/package.json
 | Installed Reanimated | What to do |
 |---|---|
 | 4.8.0 or newer | The feature is on by default. Write the code from this file. Do not set a feature flag. |
-| 4.2.0 to 4.7.x | **Stop. Do not write code and do not set the flag.** Tell the person that Reanimated 4.8 has the feature by default, and that the installed version has only an experimental form of it behind the `ENABLE_SHARED_ELEMENT_TRANSITIONS` feature flag. Recommend the upgrade to 4.8. Set the flag only if the person agrees. |
+| 4.2.0 to 4.7.x | **Stop. Do not write code and do not set the flag.** Do not build a replacement by hand either (measured positions, shared values, CSS or layout animations). Tell the person that Reanimated 4.8 has the feature by default, and that the installed version has only an experimental form of it behind the `ENABLE_SHARED_ELEMENT_TRANSITIONS` feature flag. Recommend the upgrade to 4.8. End your turn with the question to the person. Set the flag only if the person agrees. |
 | 4.0.x, 4.1.x | The feature does not exist. Say so, and say that 4.8 has it. Do not write `sharedTransitionTag`. |
 | 3.x | An experimental version works only on the old architecture. This skill does not apply. Say that 4.8 on the New Architecture has the feature. |
 

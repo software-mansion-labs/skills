@@ -222,8 +222,6 @@ function PressableCard({ children, onPress }: { children: React.ReactNode; onPre
 }
 ```
 
-Reserve shared value animations for continuous gesture tracking (pan, pinch, scroll-driven) where the animation must follow finger position on every frame without a JS thread round-trip.
-
 ### Discrete properties
 
 Properties like `flexDirection`, `justifyContent`, and `alignItems` cannot be smoothly animated. In a transition they change instantly by default. To make them flip at the transition midpoint instead, set:
@@ -237,7 +235,7 @@ In a CSS animation they always flip halfway between the two keyframes. The `disp
 ### Rules
 
 - `transitionProperty` defaults to `'all'` when omitted, which transitions every property that changes. List the properties explicitly when only some of them should animate.
-- Always set `transitionDuration`. The default is `0`, which discards the motion. The default timing function is `'ease'`.
+- Always set `transitionDuration`. The default is `0`, which discards the motion. The default timing function is `'ease'`, for CSS animations too. On 4.0.0 to 4.3.x the native `'ease'` is `cubicBezier(0.25, 0.1, 0.25, 0.1)`, a wrong curve (up to 0.40 off the real one; correct from 4.4.0). On those versions always write the timing function, and write the CSS default look as `cubicBezier(0.25, 0.1, 0.25, 1)`.
 - Reversing a running transition (the state flips back while the transition is still running) returns over the remaining distance in proportionally less time, like a browser: reversed 100ms into a 300ms linear transition, the way back takes about 100ms. `withTiming` would restart at the full 300ms.
 - Negative delays start the transition partway through (e.g., `'-5s'` on a 10s transition starts at 50%).
 
@@ -354,7 +352,6 @@ function Dot() {
 
 - `animationTimingFunction` at the top level eases every interval between two consecutive keyframes of a property. A keyframe can carry its own `animationTimingFunction` to override it for the interval that starts there, up to the next keyframe that sets the same property; one on the last keyframe has no interval and is ignored.
 - Avoid `animationFillMode: 'forwards'` or `'both'` when a fractional `animationIterationCount` meets keyframes that mix relative (percentage) and absolute units for one property. If the parent resizes after the animation, the child retains stale dimensions. Either alone is fine.
-- For infinite CSS animations, set `animationIterationCount: 'infinite'`. The animation stops automatically on unmount — no manual cleanup needed.
 - Negative delays start the animation partway through its cycle.
 - Pause and resume with `animationPlayState: 'paused'` / `'running'`.
 

@@ -9,7 +9,7 @@ Software Mansion's production animation patterns for React Native on Reanimated 
 
 Read only the files that the task needs. Common pair: `animations.md` with `css-pseudo-selectors.md`.
 
-For API signatures and config options, webfetch the documentation pages linked in each reference file.
+For Reanimated API signatures and config options, first find the identifier in `node_modules/react-native-reanimated/lib/typescript`: it matches the installed version. The documentation pages linked in each reference file describe the newest version only; webfetch them second.
 
 ## Version Check
 

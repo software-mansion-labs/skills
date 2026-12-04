@@ -12,7 +12,7 @@ Patterns for scroll-driven animations, event-based reactions, frame callbacks, a
 - Device Sensors
 - Keyboard (Deprecated)
 
-For API signatures and parameter details, webfetch the linked documentation pages below.
+For API signatures and parameter details, first find the identifier in `node_modules/react-native-reanimated/lib/typescript`, which matches the installed version. The linked documentation pages below describe the newest version only; webfetch them second.
 
 ---
 

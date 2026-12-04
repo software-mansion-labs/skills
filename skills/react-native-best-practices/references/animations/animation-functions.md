@@ -10,7 +10,7 @@ Gotchas, rules, and patterns for Reanimated 4 core hooks, animation functions, a
 - Animation Modifiers
 - Composition Patterns
 
-For API signatures and config options, webfetch the linked documentation pages below.
+For API signatures and config options, first find the identifier in `node_modules/react-native-reanimated/lib/typescript`, which matches the installed version. The linked documentation pages below describe the newest version only; webfetch them second.
 
 For choosing between animation approaches (CSS vs shared value), see **`animations.md`**.
 

@@ -10,7 +10,7 @@ Animations for components entering, exiting, or changing position in the view hi
 - List Layout Animations
 - LayoutAnimationConfig
 
-For predefined animation lists, modifiers, and parameters, webfetch the linked documentation pages below.
+For predefined animation lists, modifiers, and parameters, first find the identifier in `node_modules/react-native-reanimated/lib/typescript`, which matches the installed version. The linked documentation pages below describe the newest version only; webfetch them second.
 
 ---
 

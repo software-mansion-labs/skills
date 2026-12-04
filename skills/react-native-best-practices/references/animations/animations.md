@@ -117,7 +117,7 @@ Use `1` (1ms), never `0`, when the transition must not be dropped, for example t
 
 ## CSS Transitions
 
-Use when a style property should animate whenever a state-driven value changes. For the full property list and timing functions, webfetch the [CSS Transitions docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-transitions).
+Use when a style property should animate whenever a state-driven value changes. For the full property list and timing functions, first read the types in `node_modules/react-native-reanimated/lib/typescript`, which match the installed version; webfetch the [CSS Transitions docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-transitions) second, as they describe the newest version only.
 
 ```tsx
 <Animated.View
@@ -245,7 +245,7 @@ In a CSS animation they always flip halfway between the two keyframes. The `disp
 
 ## CSS Animations
 
-Use when the animation follows a predefined keyframe sequence independent of external state — loaders, pulse effects, entrance choreography. For the full property list, webfetch the [CSS Animations docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-animations).
+Use when the animation follows a predefined keyframe sequence independent of external state — loaders, pulse effects, entrance choreography. For the full property list, first read the types in `node_modules/react-native-reanimated/lib/typescript`, which match the installed version; webfetch the [CSS Animations docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-animations) second, as they describe the newest version only.
 
 ```tsx
 const pulse = {

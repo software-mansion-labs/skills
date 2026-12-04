@@ -16,12 +16,9 @@ Requires React Native 0.81+ and the New Architecture.
 - Three.js and React Three Fiber
 - Performance Notes
 
-**Version requirements:** `react-native-wgpu` requires `react-native-reanimated >= 4.2.1` and `react-native-worklets >= 0.7.2`. Upgrade both before installing if the project uses older versions:
+**Version requirements:** `react-native-wgpu` requires `react-native-reanimated >= 4.2.1` and `react-native-worklets >= 0.7.2`. Read the installed versions in `node_modules/react-native-reanimated/package.json` and `node_modules/react-native-worklets/package.json`. If they are older, upgrade both before installing, to a pair that `node_modules/react-native-reanimated/compatibility.json` lists as compatible with the project's React Native version. Do not install `@latest`.
 
-```sh
-npm install react-native-reanimated@latest react-native-worklets@latest
-npm install react-native-wgpu
-```
+The install commands in this file use npm. Use the package manager of the project (the lockfile tells which one), and `npx expo install` in an Expo project.
 
 ---
 
@@ -50,9 +47,9 @@ Provides the WebGPU API in React Native using Dawn as the backend.
 npm install react-native-wgpu
 ```
 
-With Expo:
+For a new Expo app, start from the WebGPU example:
 ```sh
-npx create-expo-app@latest -e with-webgpu
+npx create-expo-app -e with-webgpu
 ```
 
 ### TypeGPU (recommended)

@@ -2,6 +2,16 @@
 
 Patterns for scroll-driven animations, event-based reactions, frame callbacks, and measurement in Reanimated 4.
 
+## Contents
+
+- Scroll-Driven Animations
+- Value Mapping Utilities
+- Event Reactions
+- Frame Callbacks
+- Measurement
+- Device Sensors
+- Keyboard (Deprecated)
+
 For API signatures and parameter details, webfetch the linked documentation pages below.
 
 ---

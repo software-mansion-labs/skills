@@ -2,6 +2,18 @@
 
 Reanimated 4 requires the New Architecture (Fabric). All guidance here assumes that.
 
+## Contents
+
+- 120fps Support
+- Feature Flags
+- Simultaneous Animation Limits
+- Prefer Non-Layout Properties
+- Avoid Reading Shared Values on the JS Thread
+- Memoize Callbacks and Gesture Objects
+- Worklet Closure Optimization
+- Debug vs. Release Builds
+- Accessibility
+
 ---
 
 ## 120fps Support

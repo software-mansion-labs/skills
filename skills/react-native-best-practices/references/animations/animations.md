@@ -2,12 +2,13 @@
 
 Production-quality animation patterns for React Native apps using Reanimated 4 on the New Architecture.
 
-For animation function APIs and core hooks, see **`animation-functions.md`**.
-For entering/exiting and layout transition animations, see **`layout-animations.md`**.
-For scroll-driven animations and event-based patterns, see **`scroll-and-events.md`**.
-For canvas animations with Skia (high element counts, sprites, path morphing), see **`canvas-animations.md`**.
-For GPU shader animations (particles, noise, SDF, physics, 3D), see **`gpu-animations.md`**.
-For performance tuning and feature flags, see **`animations-performance.md`**.
+## Contents
+
+- Choosing: Decision Tree; CSS feature availability
+- CSS: Shared rules for CSS transitions and animations (Callbacks, Reduced motion); CSS Transitions (Simple gesture feedback, Discrete properties, Rules); CSS Animations (Mount animations, Multiple animations, Defining keyframes, Rules)
+- Shared values and any approach: Shared Value Animations; Animating Text; Infinite Animations; Prefer Non-Layout Properties; Supported Style Properties; Threading: scheduleOnRN instead of runOnJS
+
+Other files: **`animation-functions.md`** (animation function APIs and core hooks), **`layout-animations.md`** (entering/exiting and layout transition animations), **`scroll-and-events.md`** (scroll-driven animations and event-based patterns), **`canvas-animations.md`** (canvas animations with Skia: high element counts, sprites, path morphing), **`gpu-animations.md`** (GPU shader animations: particles, noise, SDF, physics, 3D), **`animations-performance.md`** (performance tuning and feature flags).
 
 ---
 

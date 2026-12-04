@@ -2,6 +2,14 @@
 
 Gotchas, rules, and patterns for Reanimated 4 core hooks, animation functions, and modifiers.
 
+## Contents
+
+- Worklet Directive
+- Core Hooks
+- Animation Functions
+- Animation Modifiers
+- Composition Patterns
+
 For API signatures and config options, webfetch the linked documentation pages below.
 
 For choosing between animation approaches (CSS vs shared value), see **`animations.md`**.

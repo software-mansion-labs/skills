@@ -2,6 +2,14 @@
 
 Animations for components entering, exiting, or changing position in the view hierarchy. Reanimated 4, New Architecture required.
 
+## Contents
+
+- Entering and Exiting Animations
+- Layout Transitions
+- Keyframe Animations
+- List Layout Animations
+- LayoutAnimationConfig
+
 For predefined animation lists, modifiers, and parameters, webfetch the linked documentation pages below.
 
 ---

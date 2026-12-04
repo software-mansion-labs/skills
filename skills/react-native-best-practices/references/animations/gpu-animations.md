@@ -4,6 +4,18 @@ GPU-accelerated animations using WebGPU shaders in React Native. Use when animat
 
 Requires React Native 0.81+ and the New Architecture.
 
+## Contents
+
+- When to Use GPU Shaders
+- Setup
+- Canvas and Device Setup
+- Reanimated Integration
+- Render Pipelines with TypeGPU
+- Compute Pipelines
+- Common Animation Patterns
+- Three.js and React Three Fiber
+- Performance Notes
+
 **Version requirements:** `react-native-wgpu` requires `react-native-reanimated >= 4.2.1` and `react-native-worklets >= 0.7.2`. Upgrade both before installing if the project uses older versions:
 
 ```sh

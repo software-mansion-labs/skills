@@ -33,7 +33,7 @@ const style = useAnimatedStyle(() => ({
 }));
 ```
 
-Here, `translateX` keeps the whole `transform` array in `useAnimatedStyle`. A CSS `transform` and the hook's `transform` on the same view replace each other. Their entries do not merge. Keep `scale` on shared values too.
+Here, `translateX` keeps the whole `transform` array in `useAnimatedStyle`. The view carries the entries as one style key: a CSS `transform` and the hook's `transform` on the same view replace each other whole. Their entries do not merge. A wrapper view would change the element tree, which the checks after converting do not allow. Keep `scale` on shared values too. The same holds for the entries of any compound property, such as `shadowOffset`.
 
 For targets that can become state setters, check the gesture's other callbacks:
 
@@ -95,7 +95,7 @@ A shared value used directly in `style` or as a prop has no hook: `style={{ opac
 Every change to a transitioned property animates. A write that previously changed it instantly would now animate too. Check for:
 
 - `sv.value = x` without a `with*`, such as a jump in a handler or on mount.
-- A branch in the hook body or a style-array entry that supplies a different value based on a condition other than the animated driver. For example, `opacity: disabled ? 0.5 : opacity.value` can change opacity when `disabled` changes.
+- A branch in the hook body or a style-array entry that supplies a different value based on a condition other than the animated driver. For example, `opacity: disabled ? 0.5 : opacity.value` can change opacity when `disabled` changes. A branch on the driver itself is question 3 for a keyword and question 4 otherwise, not this question.
 
 To make a change jump in CSS:
 

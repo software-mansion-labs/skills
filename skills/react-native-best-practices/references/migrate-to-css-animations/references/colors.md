@@ -1,6 +1,6 @@
 # Colors
 
-Part of question 4. `withTiming` and `interpolateColor` interpolate gamma-corrected; CSS lerps sRGB (`../animations/animations.md`, Shared rules). The endpoints match, the frames between them do not, and the gap peaks about a quarter in from the darker endpoint.
+Part of question 4. `withTiming` and `interpolateColor` interpolate gamma-corrected (gamma 2.2); CSS lerps sRGB (`../animations/animations.md`, Shared rules). The endpoints match, the frames between them do not, and the gap peaks about a quarter in from the darker endpoint. Black to white passes through `#808080` in CSS and `#bababa` on the shared value, and the two are up to 72/255 apart at 24% of the run.
 
 | Endpoints | Worst channel gap |
 |---|---|
@@ -8,7 +8,7 @@ Part of question 4. `withTiming` and `interpolateColor` interpolate gamma-correc
 | about half the range (grey to mid green) | 36/255 |
 | a channel crossing most of 0..255 (black to white, red to cyan) | 72/255 |
 
-The step 1 answer decides every color site, whatever its gap: after a yes each site continues the walk with both midpoint colors in its row, after a no each site stays on shared values.
+For the step 1 question, show the color site with the largest gap: its endpoints, both midpoint colors, and the largest channel gap and where in the run it falls. The step 1 answer decides every color site, whatever its gap: after a yes each site continues the walk with both midpoint colors in its row, after a no each site stays on shared values.
 
 `interpolateColor` in `'HSV'` or `'LAB'` stays on shared values (`references/value-functions.md`).
 

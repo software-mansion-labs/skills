@@ -11,7 +11,7 @@ CSS animates a property only when Reanimated has an interpolator for it. Check t
 
 | The keyword flipped | Verdict |
 |---|---|
-| at a state change (a boolean driver, a ternary on state) | render the keyword conditionally and leave it out of `transitionProperty`; Migrate |
+| at a state change (a boolean driver, a ternary on state) | it never animated, it switched: render the keyword conditionally and leave it out of `transitionProperty`; Migrate |
 | `display`, at a threshold of a numeric driver | propose `transitionBehavior: 'allow-discrete'`: `display` leaves `none` at the start when showing and enters it at the end when hiding, not at the source threshold; Needs approval |
 | another keyword, at the threshold halfway between the driver's endpoints (`> 0.5` of a 0..1 driver) | `transitionBehavior: 'allow-discrete'`, which flips at the midpoint, when the driver crossed the threshold; continue |
 | another keyword, at any other threshold | propose `transitionBehavior: 'allow-discrete'`, which flips at half the eased progress, not at the source threshold; Needs approval |

@@ -9,7 +9,7 @@
 | a transition, reduced motion kept | `transitionDuration: reduced ? 1 : D`, never `0`, and `transitionDelay: reduced ? 0 : ms` when the source had a `withDelay` (the shared value dropped the delay under reduced motion) |
 | an animation, reduced motion kept | `animationDuration: reduced ? 1 : D`, `animationIterationCount: reduced ? 1 : N` and `animationDelay: reduced ? 0 : ms`; keep `animationName` so the fill mode and callbacks survive, and pick `animationFillMode` so it rests where the shared value rested: `'forwards'` when it rested at the target, `'none'` (snapping back to the static style) when it rested at the start, `reduced ? 'none' : 'forwards'` when the two rests differ (a reversed even-count repeat of a sequence) |
 | `ReduceMotion.Never` in the source, or `<ReducedMotionConfig mode={ReduceMotion.Never}>` | no guard, whatever the user answered |
-| `ReduceMotion.Always`, or `<ReducedMotionConfig mode={ReduceMotion.Always}>` | the reduced form for everyone, no guard |
+| `ReduceMotion.Always`, or `<ReducedMotionConfig mode={ReduceMotion.Always}>` | the animation never played for anyone: the reduced form (duration `1`) for everyone, no guard |
 | `<ReducedMotionConfig mode={ReduceMotion.System}>` | the same as no config |
 | `<ReducedMotionConfig>` whose `mode` changes at runtime | Keep on shared values: CSS has no live reduced-motion source |
 | reduced motion dropped | no guard; say once in the report that users with Reduce Motion enabled now see the animations |

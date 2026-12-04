@@ -1,6 +1,8 @@
 # Reversal: press, hover, focus and toggles
 
-Question 8 of the walk. A site driven by `onPressIn`/`onPressOut`, `onHoverIn`/`onHoverOut`, `onFocus`/`onBlur` or a gesture's begin/end pair is interaction state, not application state. Two migration shapes exist, and both differ from the shared value version in one way: a CSS transition reversed mid-flight takes the shortened return leg (`../animations/animations.md`, CSS Transitions, Rules), while the shared value took whatever duration the site gave the return write, usually the full one. Every such site is therefore Needs approval, with the difference stated for the site's duration: the return takes the duration times the eased progress at the release, so a 200ms `'ease-in-out'` fade released 80ms in returns in about 66ms instead of 200ms (80ms with `'linear'`).
+Question 8 of the walk. A site driven by `onPressIn`/`onPressOut`, `onHoverIn`/`onHoverOut`, `onFocus`/`onBlur` or a gesture's begin/end pair is interaction state, not application state. Two migration shapes exist, and both differ from the shared value version in one way: a CSS transition reversed mid-flight takes the shortened return leg (`../animations/animations.md`, CSS Transitions, Rules), while the shared value took whatever duration the site gave the return write, usually the full one. Every such site is therefore Needs approval, with the difference stated for the site's duration: the return takes the duration times the eased progress at the release, so a 200ms `'ease-in-out'` fade released 80ms in returns in about 66ms instead of 200ms (80ms with `'linear'`). This holds only for a flip back to the start value.
+
+A driver that cannot flip back mid-flight needs no note: a one-shot (a navigation push, one network result, a rotation), a retarget to a third value (a transition then runs the full duration from the current value, as `withTiming` did), or a loop or sequence that nothing stops and restarts while it runs (its only cancel is an unmount cleanup).
 
 ## Which shape
 
@@ -10,7 +12,7 @@ Is the styled element the one the finger or pointer lands on?
 |-- YES -> Reanimated 4.5.0+ (4.6.0 for a react-native-svg element, where the pseudo
 |          objects go in animatedProps: only that path injects the SVG hit-test responder
 |          on native, style works on web only): a pseudo-selector
-|          (../animations/css-pseudo-selectors.md)
+|          (../animations/css-pseudo-selectors.md); nothing re-renders
 |          Below 4.5.0: React state from the handlers on the same element
 `-- NO  -> the feedback is on a descendant or an ancestor of the pressed element:
            React state from the handlers, or a Pressable render prop styling the child
@@ -33,7 +35,8 @@ What each selector matches per platform, and which other pseudo-classes are web 
 - Write `default` for every property the selector changes when the property also has a value elsewhere: a pseudo object without `default` rests at the property's built-in default, not at the value it replaced (`../animations/css-pseudo-selectors.md`, Rules).
 - Keep the transition config on the element (`transitionProperty`, `transitionDuration`, `transitionTimingFunction`); a selector only switches the value.
 - Keep the `Pressable` and its handlers: `onPress` still handles the action, only the visual handlers go. Swapping the `Pressable` for an `Animated.View` changes the element tree and fails the post-conversion checks.
-- Below 4.5.0 keep `onPressIn`/`onPressOut` and write `useState` instead of the shared value; the transition then follows the state.
+- `:active` also releases once the finger moves about 10 points on iOS or past the touch slop on Android, where a `Pressable` stayed pressed until the finger left its press rect. Add that to the Needs approval note.
+- Below 4.5.0 keep `onPressIn`/`onPressOut` and write `useState` instead of the shared value (through `scheduleOnRN` when the handlers are worklets); the transition then follows the state.
 
 ## Examples
 
@@ -101,4 +104,4 @@ Focus ring on a text input, 4.5.0+:
 
 ## Other toggles
 
-Expand/collapse, show/hide, a switch driven by state: the transition, with the shortened return stated in the row (reversed 80ms into a 200ms `'ease-in-out'` transition, the shared value took the 200ms the site gave it and CSS takes about 66ms). A driver behind a timer longer than the duration, or a rare event (rotation, navigation, network): Migrate and state the difference. A site that is an animation (a loop, a sequence, or one that became an animation at question 4 or 6) does not retarget: a flip mid-flight starts the incoming rule from its first keyframe, where the shared value tweened back from the current value; Needs approval, stating that jump.
+Expand/collapse, show/hide, a switch driven by state: the transition, with the shortened return stated in the row (reversed 80ms into a 200ms `'ease-in-out'` transition, the shared value took the 200ms the site gave it and CSS takes about 66ms). A driver behind a timer longer than the duration, or a rare event (rotation, navigation, network): Migrate and state the difference. A site that is an animation (a loop, a sequence, or one that became an animation at question 4 or 6) does not retarget: a flip mid-flight starts the incoming rule from its first keyframe, where the shared value tweened back from the current value (a loop re-entered mid-flight ran every cycle from the re-entry value: `references/transitions-and-animations.md`, the `withRepeat` rows); Needs approval, stating that jump.

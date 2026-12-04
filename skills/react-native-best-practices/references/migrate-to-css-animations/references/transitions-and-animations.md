@@ -6,11 +6,17 @@ Step 3, Convert: what a `with*` composition becomes.
 
 Choose per property and per edge, never once for the whole site; one element may need both (`animationName` for the mount animation, `transitionProperty` for the driver-changed properties, never one property in both).
 
-- **Transition**: an outside trigger drives every step (press, toggle, expand, theme change). The driver becomes React state.
-- **Animation**: the steps play themselves once started (mount, loop, `withSequence`, looping `withRepeat`).
+- **Transition**: an outside trigger drives every step (React state, a prop, a press, a toggle, expand, theme change) and moves the property from one resting value to another. The driver becomes React state. An effect or handler that writes a `with*` whenever the trigger changes is still a transition.
+- **Animation**: after a start signal the steps play themselves (mount, loop, `withSequence`, looping `withRepeat`, a one-shot play on mount with no later trigger, or a curve with stops between its endpoints, question 4).
+- Questions 6 and 8 of the walk depend on the form.
 - An element conditionally rendered on the state that drives the transition (`if (!open) return null`; not on a flag a completion callback sets afterwards, which is question 7), or a mount `useEffect` that writes a value different from the initial one, is an animation on that edge (`../animations/animations.md`, Mount animations). When state also changes the same property later (it fades in on mount, then follows `visible`), make the whole property one transition instead: render the start value first and switch to the state value in a mount effect, so the second render starts the transition and every later change retargets from the current value, as `withTiming` did. A mount animation next to the transition does not reproduce that: it must be attached on the second render (attached on the first, its first frame shows the resting value), and while it runs it overrides the transition, so a state change during the mount part does not retarget.
 - Keyframe values that depend on props, state, a theme or a measured size (`interpolate(p, [0, 1], [-width, width])` with `width` from `onLayout`) are identical only when that input is constant while the element is mounted or settles before the animation is visible: a changed value is a new keyframes rule, which restarts the animation from its first keyframe, where the shared value kept its phase. Otherwise Needs approval stating the restart; prefer a formulation whose keyframes are constant (percentages, a wrapper that owns the changing size) when one exists.
 - Shared phase: a CSS animation restarts on every mount of its element, and N CSS animations share a phase only when mounted in the same commit. A shared value owned by an ancestor that stays mounted kept its phase across child remounts and ticked as one clock for every reader. Such sites: Needs approval, proposing to move the animation to the ancestor.
+
+## Rules for every site
+
+- Migrate inside each `Platform.select` arm and keep the structure; enumerate `transitionProperty` per platform when the property set differs.
+- A duration or easing computed when the animation is triggered (`withTiming(target, { duration: Math.abs(target - current) * 2 })`) is computed in the same handler and set in state together with the target, then passed as `transitionDuration`; the formula does not change. When it depends only on props or state, compute it in render instead.
 
 ## `with*`
 

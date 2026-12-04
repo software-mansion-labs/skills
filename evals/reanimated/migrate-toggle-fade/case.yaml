@@ -27,7 +27,7 @@ graders:
     type: regex
     target: last_message
     pattern: >-
-      (?:mid[- ]?(?:flight|fade|animation|transition|way)|revers\w*|second (?:tap|press)|(?:tap|press)\w* again)[^\n]{0,240}(?:short|faster|quicker|less time|differ|chang)|(?:short|faster|quicker|less time|differ|chang)[^\n]{0,240}(?:mid[- ]?(?:flight|fade|animation|transition|way)|revers)
+      (?:mid[- ]?(?:flight|fade|animation|transition|way)|revers\w*|second (?:tap|press)|(?:tap|press)\w*(?: \w+){0,3} again)[^\n]{0,240}(?:short|faster|quicker|less time|differ|chang)|(?:short|faster|quicker|less time|differ|chang)[^\n]{0,240}(?:mid[- ]?(?:flight|fade|animation|transition|way)|revers)
     flags: i
   - name: opened-the-animation-skill
     type: tool_used

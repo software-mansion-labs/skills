@@ -9,7 +9,7 @@ The event props, their payloads and timing are in `../animations/animations.md`,
 | Source | CSS | Notes |
 |---|---|---|
 | `withTiming(v, cfg, cb)` on a transitioned property | `onCSSTransitionEnd` for `cb(true)`, `onCSSTransitionCancel` for `cb(false)` | one handler serves several properties and every direction: branch on `propertyName`, and on the current target when only one direction had a callback |
-| `withTiming(v, cfg, cb)` on a keyframe animation | `onCSSAnimationEnd` for `cb(true)`, `onCSSAnimationCancel` for `cb(false)` | |
+| `withTiming(v, cfg, cb)` on a CSS animation (keyframes) | `onCSSAnimationEnd` for `cb(true)`, `onCSSAnimationCancel` for `cb(false)` | |
 | `withSequence(a, withTiming(v, cfg, cb))` (callback on the last child) | `onCSSAnimationEnd` | a callback on an earlier child: no per-keyframe event (CSS fires End once, after the last child); Needs approval, proposing a timer at that step's offset started from `onCSSAnimationStart`, else Keep on shared values |
 | `withRepeat(withTiming(v, cfg, innerCb), n)` | `onCSSAnimationIteration` for every repetition except the last, which is `onCSSAnimationEnd`; `onCSSAnimationCancel` for the `false` call on cancel | `innerCb` ran after each repetition, including the last: handle both events. Under reduced motion a reversed even or infinite repeat never ran `innerCb` at all, while the CSS End still fires once |
 | `withRepeat(anim, n, reverse, outerCb)` | `onCSSAnimationEnd` | `outerCb` ran once after the last repetition; with `n <= 0` it ran only with `false` on cancel (`onCSSAnimationCancel`) and with `true` under reduced motion, which the `animationIterationCount: reduced ? 1 : 'infinite'` form reaches as `onCSSAnimationEnd` |

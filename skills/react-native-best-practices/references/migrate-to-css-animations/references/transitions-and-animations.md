@@ -22,7 +22,7 @@ Choose per property and per edge, never once for the whole site; one element may
 
 | Source | CSS | Notes |
 |---|---|---|
-| `withTiming(v, { duration, easing })` | `transitionDuration` + `transitionTimingFunction`, or a two-keyframe animation | mechanism per the section above; easing per `references/easing.md` |
+| `withTiming(v, { duration, easing })` | `transitionDuration` + `transitionTimingFunction`, or a CSS animation with two keyframes | mechanism per the section above; easing per `references/easing.md` |
 | `withDelay(ms, anim)` at the top level | `transitionDelay` or `animationDelay` | retargeting mid-flight differs: the shared value keeps the running animation going during the delay, a delayed transition cancels it and holds the current value; a site that retargets while running: Needs approval |
 | `withDelay(ms, x)` inside `withSequence` or `withRepeat` | a hold before `x`: repeat the previous keyframe value at `x`'s offset, add `ms` to the total; inside `withRepeat` the hold starts every cycle, never `animationDelay` | not a leading delay |
 | `withTiming(v, { duration: 0 })` inside `withSequence` | an instant step: the new value on the next offset, `'50%': { x: a }, '50.01%': { x: b }` (keyframes sharing an offset merge) | a sequence of holds ending in instant changes: one keyframe per hold with `animationTimingFunction: steps(1, 'jump-end')` on it |

@@ -97,8 +97,8 @@ references/transitions-and-animations.md)
 |-- NO, a number at one end and a keyword at the other -> Keep on shared values
 |-- NO, a number at one end and a percentage at the other -> note Needs approval (the
 |   site is broken as written, CSS will interpolate it); continue
-|-- NO, an interpolate with stops between the endpoints -> a keyframe animation with
-|   one keyframe per stop; show it; continue (this settles question 5)
+|-- NO, an interpolate with stops between the endpoints -> a CSS animation
+|   (keyframes) with one keyframe per stop; show it; continue (this settles question 5)
 |-- NO, a number chosen by a condition on the animated value -> set it from state in
 |   the static style: Migrate (walk ends) for a boolean driver or a threshold at the
 |   start value, otherwise note Needs approval (timing shift); continue
@@ -171,7 +171,7 @@ again; references/press-feedback.md)
 `-- NO  -> Migrate, or Needs approval if anything was noted
 ```
 
-Outside the walk, leave these alone: `entering`/`exiting`/`layout` animations, `Keyframe`, shared element transitions (a separate subsystem; judge a `useAnimatedStyle` on the same element on its own), a `useAnimatedProps` for a non-style prop on a non-SVG component (`text`, `contentOffset`, `scrollEnabled`), which CSS never covers, and React Native's own `Animated` API (`Animated.Value`, `Animated.timing`, `Animated.event` from `react-native`): count those sites separately in the inventory and name them in the report, so a file that animates only with them is never reported as having nothing to migrate.
+Outside the walk, leave these alone: `entering`/`exiting` animations, layout transitions (`layout`), the `Keyframe` class, shared element transitions (a separate subsystem; judge a `useAnimatedStyle` on the same element on its own), a `useAnimatedProps` for a non-style prop on a non-SVG component (`text`, `contentOffset`, `scrollEnabled`), which CSS never covers, and React Native's own `Animated` API (`Animated.Value`, `Animated.timing`, `Animated.event` from `react-native`): count those sites separately in the inventory and name them in the report, so a file that animates only with them is never reported as having nothing to migrate.
 
 ## 3. Convert
 

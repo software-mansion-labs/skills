@@ -97,6 +97,24 @@ tasks:
         --allow-tools Write Edit 'WebFetch(domain:docs.swmansion.com)' 'WebFetch(domain:docs.expo.dev)'
         {{.CLI_ARGS}}
 
+  eval:reanimated:codex:
+    desc: Run the Reanimated eval cases with the Codex CLI, with this repo's skills and with no skill
+    requires:
+      vars: [MODEL]
+    dir: '{{.EVALS_DIR}}'
+    vars:
+      RUNS: '{{.RUNS | default "3"}}'
+      CASE: '{{.CASE | default "*"}}'
+      CONCURRENCY: '{{.CONCURRENCY | default "4"}}'
+    cmds:
+      - >-
+        go run ./codex
+        -model {{shellQuote .MODEL}}
+        -runs {{shellQuote .RUNS}}
+        -case {{shellQuote .CASE}}
+        -concurrency {{shellQuote .CONCURRENCY}}
+        {{.CLI_ARGS}}
+
   eval:reanimated:summary:
     desc: Print a result table from a JSON result of the Reanimated eval
     silent: true

@@ -1,9 +1,10 @@
 # Evals
 
-This folder holds two tools. They do not use the files of each other.
+This folder holds three tools.
 
 1. `reanimated/` holds eval cases for [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md). They show if an agent with the skills of this repo writes Reanimated code that follows the Reanimated docs more often than an agent with no skill.
-2. The Go files and `evals.json` are a static grader for skill-creator workspaces. See [Static grader for skill-creator workspaces](#static-grader-for-skill-creator-workspaces).
+2. `codex/` runs the same cases with the Codex CLI. See [Run it with the Codex CLI](#run-it-with-the-codex-cli).
+3. The Go files and `evals.json` in this folder are a static grader for skill-creator workspaces. See [Static grader for skill-creator workspaces](#static-grader-for-skill-creator-workspaces).
 
 ## Reanimated plugin eval
 
@@ -72,6 +73,64 @@ task eval:reanimated:expo EXPO_PLUGIN_DIR=~/expo-skills/plugins/expo
 ```
 
 Keep the clone outside this repo. The task replaces `evals/reanimated` in the clone on each run. The results go to `evals/results/` in the clone. The same variables apply.
+
+### Run it with the Codex CLI
+
+`codex/` runs the cases of `reanimated/` with `codex exec` and grades them with the graders of `case.yaml`. For each case, arm and run it:
+
+1. Makes the app with `scaffold.sh` of the case.
+2. In the arm `with-skill`, copies each folder of `skills/` that has a `SKILL.md` to `.agents/skills/` in the app. Codex finds the skills there. The arm `no-skill` gets no skills.
+3. Runs `codex exec` in the app with `--sandbox workspace-write` and `approval_policy="never"`.
+4. Makes a trace from the Codex events and from a diff of the app before and after the run, then applies the graders.
+5. Deletes the app. It keeps `transcript.jsonl`, `trace.jsonl`, `last-message.md`, `stderr.log` and `graded.json`.
+
+You need Go 1.25+, the [Codex CLI](https://developers.openai.com/codex/cli) with a ChatGPT login (`codex login`), Node.js with npm, and access to `registry.npmjs.org`. The runs use your ChatGPT plan, not an API key. The YAML parser is the Go module `gopkg.in/yaml.v3`, which `go run` downloads on the first run.
+
+```bash
+task eval:reanimated:codex MODEL=gpt-6.1-terra
+```
+
+`MODEL` has no default. `RUNS` (default `3`), `CASE` (default `*`, here also a comma-separated list of globs) and `CONCURRENCY` (default `4`) have the same meaning as for `task eval:reanimated`. Options after `--` go to the runner. `go run ./codex -help` in `evals/` lists them.
+
+```bash
+task eval:reanimated:codex MODEL=gpt-6.1-terra RUNS=1 CASE='photo-to-detail' -- -arms with-skill
+```
+
+The command prints one line for each run and a result table. It writes `result.json`, `summary.md` and `runs/<case>/<arm>/<run>/` to `evals/results/codex/<time>-<model>/`.
+
+#### Your Codex setup
+
+By default each command gives Codex an empty config folder, `codex-home/` in the result folder. `CODEX_HOME` and `HOME` of the agent point to it. Thus Codex does not load your `config.toml`, `AGENTS.md`, MCP servers, skills or plugins. The config in that folder also turns off the ChatGPT connectors and the Codex system skills. Codex writes its session logs to that folder.
+
+To log in, the runner makes a symbolic link from `codex-home/codex/auth.json` to `auth.json` in your Codex folder (`$CODEX_HOME`, or `~/.codex`). It removes the link when the command ends, also on an error or on Ctrl+C. It does not copy the login file. If your login is in the system keyring, there is no `auth.json` to link: use `-isolate=false`.
+
+With `-isolate=false`, Codex uses your own config, `AGENTS.md`, MCP servers and skills, and the runs are `--ephemeral`. Do not compare these scores with the scores of an isolated run.
+
+#### How a check maps to Codex
+
+| Grader in `case.yaml` | What the runner reads |
+|---|---|
+| `regex`, `target: trace`, `Write` or `Edit` | One `Write` line for each new file and one `Edit` line (`old_string`, `new_string`) for each part of a file that changed. The runner reads a diff of the app before and after the run. It does not read `node_modules`, `.agents` or `.tmp`. |
+| `regex`, `target: trace`, `Read` or `Grep` | One `Read` line with `{"command": ...}` for each shell command. |
+| `regex`, `target: {source: file}` | The file after the run. A missing file is an empty text. |
+| `regex`, `target: last_message` | The last message of the agent (`--output-last-message`). |
+| `tool_used`, `tool: Skill` | A shell command names a path below `.agents/skills/<skill>/` in the app. |
+| `tool_used`, `tool: Read` | `input_match` on a shell command. |
+| `tool_used`, `tool: WebFetch` | `input_match` on a web search of the agent (`url`, `query`). |
+| Other grader types | Not evaluated and not in the score. The result lists them. No case has one now. |
+
+#### Score
+
+The score of a run is the share of its scored checks that passed. A check with `arm: with-only` and a `tool_used` check on `Skill` are not scored, and the arm `no-skill` skips them. This is the same rule as a run of `claude plugin eval` with `--ablation with-without`. The score of a case is the mean of its runs that ended without an error. The table gives the score with the skills, the score with no skill, the delta, the number of runs where all checks passed, and the number of runs that opened a skill.
+
+#### Differences from `claude plugin eval`
+
+- The Codex agent has a shell. It can run `npm`, `node`, `grep` and other commands. The Claude agent has no shell.
+- `max_turns` and `allowed_tools` of `case.yaml` have no Codex equal. The runner uses only `prompt` and `timeout_seconds`.
+- The trace comes from a diff. Code that the agent writes and then removes is not in it. The Claude trace keeps it.
+- An `Edit` line holds only the changed lines, not the `old_string` that the agent selected.
+- Web search reads the cached index of OpenAI, not the live page. The Claude agent fetches the live page from `docs.swmansion.com` or `docs.expo.dev`.
+- The app is in `evals/results/` of this repo. The sandbox lets the agent read files outside the app.
 
 ### Cases
 

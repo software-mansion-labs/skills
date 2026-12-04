@@ -47,8 +47,6 @@ Default to CSS transitions and CSS animations. They are declarative, easier to r
 
 When a view must move from one screen to another during navigation, use a shared element transition: the same `sharedTransitionTag` on the two views and a `SharedTransitionBoundary` around each screen, on by default from Reanimated 4.8.0. The tag alone does nothing. Read `shared-element-transitions.md` first.
 
-To convert existing shared value animations to CSS transitions or CSS animations, follow the sub-skill `../migrate-to-css-animations/SKILL.md`. It gives each animation a verdict: migrate, needs approval, or keep on shared values.
-
 ---
 
 ## CSS feature availability

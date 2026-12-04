@@ -53,6 +53,56 @@ tasks:
     cmds:
       - '{{.EVALS_DIR}}/skill-eval --workspace {{.CLI_ARGS}}'
 
+  eval:reanimated:
+    desc: Run the Reanimated eval cases with this repo's skills and with no skill
+    cmds:
+      - task: eval:reanimated:run
+        vars:
+          PLUGIN_DIR: '{{.ROOT_DIR}}'
+
+  eval:reanimated:expo:
+    desc: Run the Reanimated eval cases with a clone of Expo's plugin (EXPO_PLUGIN_DIR) and with no skill
+    requires:
+      vars: [EXPO_PLUGIN_DIR]
+    cmds:
+      - rm -rf {{shellQuote .EXPO_PLUGIN_DIR}}/evals/reanimated
+      - mkdir -p {{shellQuote .EXPO_PLUGIN_DIR}}/evals
+      - cp -R {{.EVALS_DIR}}/reanimated {{shellQuote .EXPO_PLUGIN_DIR}}/evals/reanimated
+      - task: eval:reanimated:run
+        vars:
+          PLUGIN_DIR: '{{.EXPO_PLUGIN_DIR}}'
+
+  eval:reanimated:run:
+    internal: true
+    vars:
+      MODEL: '{{.MODEL | default "claude-haiku-5-5"}}'
+      RUNS: '{{.RUNS | default "3"}}'
+      MAX_COST_USD: '{{.MAX_COST_USD | default "2"}}'
+      CASE: '{{.CASE | default "*"}}'
+      THRESHOLD: '{{.THRESHOLD | default "0"}}'
+      CONCURRENCY: '{{.CONCURRENCY | default "4"}}'
+    cmds:
+      - >-
+        claude plugin eval {{shellQuote .PLUGIN_DIR}}
+        --tag reanimated
+        --case {{shellQuote .CASE}}
+        --runs {{shellQuote .RUNS}}
+        --model {{shellQuote .MODEL}}
+        --max-cost-usd {{shellQuote .MAX_COST_USD}}
+        --threshold {{shellQuote .THRESHOLD}}
+        --concurrency {{shellQuote .CONCURRENCY}}
+        --ablation with-without
+        --scaffold
+        --no-publish
+        --allow-tools Write Edit 'WebFetch(domain:docs.swmansion.com)' 'WebFetch(domain:docs.expo.dev)'
+        {{.CLI_ARGS}}
+
+  eval:reanimated:summary:
+    desc: Print a result table from a JSON result of the Reanimated eval
+    silent: true
+    cmds:
+      - jq -r -f {{.EVALS_DIR}}/reanimated/summary.jq {{.CLI_ARGS}}
+
   check:
     desc: Run lint and linter tests
     deps: [lint, lint:test]

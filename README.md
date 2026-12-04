@@ -110,7 +110,10 @@ task lint          # run the skill linter
 task lint:test     # run linter unit tests
 task check         # run lint + tests
 task eval:grade -- /path/to/workspace   # grade a skill-creator workspace
+task eval:reanimated                    # run the Reanimated eval cases with and without the skills
 ```
+
+See [evals/README.md](./evals/README.md) for the eval cases, their cost and how to read the results.
 
 ## Repository Structure
 

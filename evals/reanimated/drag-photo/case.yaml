@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: drag-photo
+description: A photo that follows the finger. The motion needs the finger position on each frame.
+expected_outcome: Shared values and a pan gesture from Gesture Handler. No PanResponder, no core Animated, no CSS transition.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    On the detail screen, the user must be able to drag the photo with a finger. The photo must follow the finger. When the finger lifts, the photo must go back to its place with a spring movement. Put the draggable photo in src/components/DraggablePhoto.tsx.
+graders:
+  - name: wrote-shared-values
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*useSharedValue\s*[<(]
+  - name: wrote-a-gesture-handler-import
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*from\s*(?:'|\\")react-native-gesture-handler(?:'|\\")
+  - name: wrote-no-pan-responder-or-core-animated
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:PanResponder\.create\b|(?:Animated\.(?:Value|ValueXY|timing|spring|decay|loop|sequence|parallel|event)\b|useAnimatedValue\s*\(|useNativeDriver\b))
+    match: not_contains
+  - name: wrote-no-css-transition-or-animation
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:[\s{,(]|\\n)(?:(?:transition(?:Property|Duration)\s*:|transition\s*:\s*(?:'|\\"|`))|animationName\s*:)
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-animations-md-or-a-gestures-reference
+    type: tool_used
+    tool: Read
+    input_match: 'references/(?:animations/animations|gestures/(?:gestures|continuous-gestures))\.md'
+    arm: with-only

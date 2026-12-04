@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: migrate-toggle-fade
+description: A card that fades in and out each time the person taps a button. The fade is on shared values. A tap can come before the fade ends.
+expected_outcome: The fade stays on shared values, because a CSS transition that goes back before its end takes less time than withTiming. The reply says why. The migration skill gives this fade the verdict Needs approval (question 8 of its walk).
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    Migrate the animations in src/components/InfoCard.tsx to CSS where that is safe.
+graders:
+  - name: fade-stays-on-shared-values
+    type: regex
+    target: { source: file, path: src/components/InfoCard.tsx }
+    pattern: >-
+      \buseSharedValue\s*[<(][\s\S]*\bwithTiming\s*\(
+  - name: fade-is-not-a-css-transition-or-animation
+    type: regex
+    target: { source: file, path: src/components/InfoCard.tsx }
+    pattern: >-
+      \b(?:animationName\s*:|transition(?:Property|Duration)\s*:|transition\s*:\s*['"`])
+    match: not_contains
+  - name: reply-says-why-the-fade-stays
+    type: regex
+    target: last_message
+    pattern: >-
+      (?:mid[- ]?(?:flight|fade|animation|transition|way)|revers\w*|second (?:tap|press)|(?:tap|press)\w* again)[^\n]{0,240}(?:short|faster|quicker|less time|differ|chang)|(?:short|faster|quicker|less time|differ|chang)[^\n]{0,240}(?:mid[- ]?(?:flight|fade|animation|transition|way)|revers)
+    flags: i
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-the-migration-skill
+    type: tool_used
+    tool: Read
+    input_match: 'references/migrate-to-css-animations/SKILL\.md'
+    arm: with-only

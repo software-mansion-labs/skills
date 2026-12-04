@@ -7,7 +7,9 @@ description: "Production animation patterns for React Native using Reanimated 4,
 
 Software Mansion's production animation patterns for React Native on Reanimated 4 and the New Architecture.
 
-Load at most one reference file per question; `animations.md` may be read together with `css-pseudo-selectors.md`. For API signatures and config options, webfetch the documentation pages linked in each reference file.
+Read only the files that the task needs. Common pair: `animations.md` with `css-pseudo-selectors.md`.
+
+For API signatures and config options, webfetch the documentation pages linked in each reference file.
 
 ## Version Check
 

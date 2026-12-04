@@ -194,7 +194,14 @@ After converting a site, confirm each of these against the original:
 - unmount mid-animation throws nothing;
 - nothing else changed: same element tree and props, every handler that did more than write the shared value still attached (a `Pressable` swapped for `Animated.View` fails this), and every `Platform.select` arm converted.
 
-Migrate three sites of differing shape first, compare them for consistent treatment, then continue. Keep a status file outside the repo (site, verdict, reason) and trust it plus `git diff` after an interruption.
+Migrate three sites of differing shape first, compare them for consistent treatment, then continue. Keep a status file outside the repo and trust it plus `git diff` after an interruption. For each site, copy this block into the status file and tick each item:
+
+```
+- [ ] site: file, component, animated properties
+- [ ] walk, per property: Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10 (or the question that ended it)
+- [ ] verdict and reason
+- [ ] checks: first render, end state, re-trigger, callbacks, unmount, nothing else changed
+```
 
 ## 4. Verify
 

@@ -6,7 +6,7 @@ Animations for components entering, exiting, or changing position in the view hi
 
 - Entering and Exiting Animations
 - Layout Transitions
-- Keyframe Animations
+- The `Keyframe` class for entering and exiting
 - List Layout Animations
 - LayoutAnimationConfig
 
@@ -70,7 +70,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 </Animated.View>
 ```
 
-Predefined transitions: `LinearTransition`, `SequencedTransition`, `FadingTransition`, `JumpingTransition`, `CurvedTransition`, `EntryExitTransition`.
+Predefined layout transitions: `LinearTransition`, `SequencedTransition`, `FadingTransition`, `JumpingTransition`, `CurvedTransition`, `EntryExitTransition`.
 
 The generic `Layout` transition from older Reanimated versions is deprecated. Use `LinearTransition`.
 
@@ -78,7 +78,7 @@ The generic `Layout` transition from older Reanimated versions is deprecated. Us
 
 ---
 
-## [Keyframe Animations](https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/keyframe-animations)
+## [The `Keyframe` class for entering and exiting](https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/keyframe-animations)
 
 For complex multi-step entering/exiting animations beyond what presets offer:
 

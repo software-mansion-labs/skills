@@ -195,7 +195,7 @@ Modes:
 | `withRepeat` (infinite or even + reversed) | Do not start |
 | `withRepeat` (other) | Run once |
 | `withSequence` | Only start children with `reduceMotion: Never` |
-| Entering / keyframe / layout animations | Jump to endpoint immediately |
+| Entering, `Keyframe` class and layout transition animations | Jump to endpoint immediately |
 | Exiting / shared element transitions | Omitted entirely |
 
 Higher-order animations pass their `reduceMotion` config to children unless a child has its own explicit config.

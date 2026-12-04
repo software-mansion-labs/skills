@@ -2,6 +2,14 @@
 
 Questions 1, 9 and 10 of the walk.
 
+## Contents
+
+- 1. Where do the target values come from? (gesture callbacks, runOnUI bodies, Chains)
+- 9. Other writers
+- 10. Other readers
+- Example: state-driven fade
+- Example: a reaction that only forwards a JS write
+
 ## 1. Where do the target values come from?
 
 A target is the value a `with*` animates to: `withTiming(1)` animates to 1. A driver is the code or input that changes the target. CSS needs the target to come from React state or props. A render that changes the style starts the CSS transition or animation.

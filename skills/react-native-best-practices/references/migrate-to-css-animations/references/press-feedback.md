@@ -4,6 +4,13 @@ Question 8 of the walk. A site driven by `onPressIn`/`onPressOut`, `onHoverIn`/`
 
 A driver that cannot flip back mid-flight needs no note: a one-shot (a navigation push, one network result, a rotation), a retarget to a third value (a transition then runs the full duration from the current value, as `withTiming` did), or a loop or sequence that nothing stops and restarts while it runs (its only cancel is an unmount cleanup).
 
+## Contents
+
+- Which shape
+- Rules that carry over
+- Examples
+- Other toggles
+
 ## Which shape
 
 ```

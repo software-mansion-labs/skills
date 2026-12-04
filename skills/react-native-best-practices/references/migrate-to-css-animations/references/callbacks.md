@@ -2,7 +2,7 @@
 
 Question 7 of the walk. `with*` completion callbacks map onto the `onCSS*` props from Reanimated 4.6.0 (`../animations/animations.md`, Callbacks). Below 4.6.0 an observable callback keeps the site on shared values. A log-only callback is dropped without a row.
 
-The event props, their payloads and timing are in `../animations/animations.md`, Callbacks; they are component props, not style keys. With several animations on one element, branch on the event's `animationName`, comparing it against the `.name` of the rule object you pass in `animationName`: a `css.keyframes()` rule from module scope, or the restart rule held in state (`references/imperative-control.md`). A plain keyframes object gets a generated name you cannot reference. When a replay swaps the rule, the Cancel event of the run it interrupts carries the previous rule's name.
+The event props are component props, not style keys. Transition events report per transitioning property, animation events per animation; the event carries `elapsedTime` in seconds and `propertyName` or `animationName`, and has no `finished` flag: `End` is completion, `Cancel` is interruption (`../animations/animations.md`, Callbacks, has the payloads and timing). With several animations on one element, branch on the event's `animationName`, comparing it against the `.name` of the rule object you pass in `animationName`: a `css.keyframes()` rule from module scope, or the restart rule held in state (`references/imperative-control.md`). A plain keyframes object gets a generated name you cannot reference. When a replay swaps the rule, the Cancel event of the run it interrupts carries the previous rule's name.
 
 ## Mapping
 

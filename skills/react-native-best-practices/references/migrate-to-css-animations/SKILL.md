@@ -7,11 +7,12 @@ description: "Migrates React Native Reanimated shared value animations (useAnima
 
 Convert only where behavior stays identical; coverage is not the goal. A conversion that typechecks and runs without errors can still animate differently, so neither proves it is correct: the walk below and the checks after converting do.
 
-For the CSS API itself read `../animations/animations.md` (feature availability by version, transitions, animations, keyframes, timing functions, callbacks) and, from 4.5.0, `../animations/css-pseudo-selectors.md`. Each question of the walk names the reference file that holds its rule, mapping and example; load only the files the site needs.
+For the CSS API itself read `../animations/animations.md` (step 0 lists the sections the walk uses) and, from 4.5.0, `../animations/css-pseudo-selectors.md`. Each question of the walk names the reference file that holds its rule, mapping and example; load only the files the site needs.
 
 ## 0. Version and scope
 
 - Installed Reanimated: `node_modules/react-native-reanimated/package.json` or the lockfile, never the `package.json` range. 3.x has no CSS API: stop and say so, do not upgrade. On 4.x note the exact version; the feature table in `../animations/animations.md` decides what may be emitted, and a site that needs a feature the installed version lacks stays on shared values.
+- CSS rules: read these sections of `../animations/animations.md` before the walk: CSS feature availability; Shared rules (with Callbacks and Reduced motion); CSS Transitions (Simple gesture feedback, Discrete properties, Rules); CSS Animations (Mount animations, Defining keyframes, Rules); Threading.
 - Scope: the files or directories the user named. With none named, the project's own source (not `node_modules`); say so when reporting the inventory.
 
 The shape of the request decides how much of this skill runs:

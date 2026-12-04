@@ -38,7 +38,7 @@ Here, `translateX` keeps the whole `transform` array in `useAnimatedStyle`. The 
 For targets that can become state setters, check the gesture's other callbacks:
 
 - If none must stay on the UI thread, set `runOnJS: true` on the gesture (`.runOnJS(true)` on a builder). Call the state setters directly. This is the simpler form. No callback may write a shared value the walk keeps or call `scrollTo` or another UI-only API. An `onUpdate` that only reads can move.
-- If one must stay, such as an `onUpdate` tracking the finger, keep the gesture as it is. Call `scheduleOnRN(setTarget, value)` only in the once-per-interaction callback (`../animations/animations.md`, Threading). Setting `runOnJS: true` would move that `onUpdate` to the JS thread too.
+- If one must stay, such as an `onUpdate` tracking the finger, keep the gesture as it is. Call `scheduleOnRN(setTarget, value)` only in the once-per-interaction callback. `scheduleOnRN` comes from `react-native-worklets`, takes the arguments directly, and calls a function defined on the JS thread (`../animations/animations.md`, Threading). Setting `runOnJS: true` would move that `onUpdate` to the JS thread too.
 
 Each gesture in a composed gesture has its own `runOnJS`. Decide per gesture. Both forms are Needs approval: the animation now starts after a React render instead of on the next UI frame.
 

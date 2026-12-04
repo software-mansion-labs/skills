@@ -15,7 +15,8 @@ Is the styled element the one the finger or pointer lands on?
 |          (../animations/css-pseudo-selectors.md); nothing re-renders
 |          Below 4.5.0: React state from the handlers on the same element
 `-- NO  -> the feedback is on a descendant or an ancestor of the pressed element:
-           React state from the handlers, or a Pressable render prop styling the child
+           React state from the handlers, or a Pressable render prop styling the child:
+           ({ pressed }) => a child whose style transitions on pressed
            (../animations/animations.md, Simple gesture feedback)
 ```
 

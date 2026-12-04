@@ -56,7 +56,7 @@ If the person agrees to the flag on 4.2 to 4.7: set `"ENABLE_SHARED_ELEMENT_TRAN
 ## [The two necessary parts](https://docs.swmansion.com/react-native-reanimated/docs/shared-element-transitions/overview#your-first-shared-element-transition)
 
 1. Give the same `sharedTransitionTag` to an `Animated` component on each screen.
-2. Put each screen in a `SharedTransitionBoundary`. Set `isActive` to `true` only on the screen that the user sees. With React Navigation, `isActive` is the value of `useIsFocused()`, and the `screenLayout` prop of the navigator wraps all its screens.
+2. Put each screen in a `SharedTransitionBoundary`. The boundary does not find out by itself if its screen is visible: you must pass `isActive`, and it must be `true` only on the screen that the user sees. With React Navigation, pass the value of `useIsFocused()`, and use the `screenLayout` prop of the navigator to wrap all its screens.
 
 When the active boundary changes, Reanimated finds the views with the same tag in the old and the new boundary, and moves the old view to the place of the new view.
 

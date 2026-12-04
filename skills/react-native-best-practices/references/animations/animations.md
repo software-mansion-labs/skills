@@ -21,6 +21,10 @@ Does a view move from one screen to another when the user navigates?
 (Photo from a list to its details screen, avatar from a row to a profile)
 └── YES → Use a Shared Element Transition (4.8.0+)        → see shared-element-transitions.md
 
+Is the task to convert existing shared value animations to CSS?
+(Migrate, port or audit useAnimatedStyle / withTiming code, drop worklets)
+└── YES → Follow the migration walk                       → see ../migrate-to-css-animations/SKILL.md
+
 Does the effect require per-pixel GPU computation?
 (Particle systems, fluid/physics sims, procedural noise, SDF shapes, 3D scenes)
 ├── YES → Use GPU Shaders (react-native-wgpu + TypeGPU)   → see gpu-animations.md
@@ -42,6 +46,8 @@ Does the effect require per-pixel GPU computation?
 Default to CSS transitions and CSS animations. They are declarative, easier to read, and remove the overhead of worklet execution. This includes simple gesture feedback like button presses: from 4.5.0 use a CSS transition with the `:active` pseudo-selector, and below that a CSS transition driven by `Pressable` + React state; either way you avoid shared values, worklets and thread bridging. Reach for shared values when the animation requires continuous tracking (pan, pinch, scroll), per-frame math, or layout reads. When the scene animates more than ~100 elements on low-end Android or ~500 on iOS, switch to Reanimated + `react-native-skia`, which renders to a single canvas and avoids per-view overhead. Reach for GPU shaders (`react-native-wgpu` + TypeGPU) when the animation involves per-pixel computation, physics simulations, or 3D rendering that operates outside the React Native view hierarchy.
 
 When a view must move from one screen to another during navigation, use a shared element transition: the same `sharedTransitionTag` on the two views and a `SharedTransitionBoundary` around each screen, on by default from Reanimated 4.8.0. The tag alone does nothing. Read `shared-element-transitions.md` first.
+
+To convert existing shared value animations to CSS transitions or CSS animations, follow the sub-skill `../migrate-to-css-animations/SKILL.md`. It gives each animation a verdict: migrate, needs approval, or keep on shared values.
 
 ---
 

@@ -7,10 +7,12 @@ description:
   SHA-1" errors in a worklets Bundle Mode project / missing Fast Refresh for worklet code. Covers enabling only — not disabling;
   upgrades react-native-worklets to a compatible version when needed, but never installs it from scratch and never touches
   Reanimated.
-compatibility: Requires network access to raw.githubusercontent.com and api.github.com to fetch metro patches
+compatibility:
+  The metro patch step needs the patch files from the react-native-worklets GitHub repo (they are not in the npm package).
+  The agent downloads and applies them only after the user approves the exact commands.
 metadata:
   author: Tomasz Żelawski
-  version: 1.0.2
+  version: 1.1.0
 ---
 
 # Enable Worklets Bundle Mode
@@ -191,27 +193,43 @@ isn't: it's a thin re-export shim (`@expo/metro/metro/index.js` is `module.expor
 `DependencyGraph` entry forwards to `metro/private/node-haste/DependencyGraph`). Patch the real `metro` / `metro-runtime`
 packages as usual; do not spend time investigating `@expo/metro`.
 
-Patch files are NOT shipped in the npm package — fetch them from the worklets repo, matching your installed metro version
-exactly. Base URL (referred to as `$BASE` in the reference files):
-`https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches`
+The patch files are NOT in the `react-native-worklets` npm package (its `package.json` `files` field ships only
+`bundleMode/index.js`, `bundleMode/index.d.ts` and `bundleMode/polyfills/*.js`). They live in the worklets repo, in the
+folder that the official setup page links to:
+https://github.com/software-mansion/react-native-reanimated/tree/main/packages/react-native-worklets/bundleMode/patches
 
-Always discover the currently available filenames+hashes via the GitHub contents API first — do not trust the version list
-below, it rots:
-`https://api.github.com/repos/software-mansion/react-native-reanimated/contents/packages/react-native-worklets/bundleMode/patches/yarn/metro`
-If the API returns 404, the patches directory moved (the worklets package is being decoupled from the reanimated repo) — search
-the software-mansion GitHub org for the new `react-native-worklets` location before giving up.
+That folder has two formats, one subfolder per package:
 
-Formats under `$BASE/{yarn,patch-package}/...` (known versions as of 2026-07: 0.82.4, 0.82.5, 0.83.2, 0.84.4):
+- `yarn/metro/metro-npm-{ver}-{hash}.patch` and `yarn/metro-runtime/metro-runtime-npm-{ver}-{hash}.patch` (Yarn 2+).
+- `patch-package/metro/metro+{ver}.patch` and `patch-package/metro-runtime/metro-runtime+{ver}.patch` (npm, Yarn 1, bun,
+  pnpm). Some versions carry a sequence suffix, e.g. `metro+0.88.0+001+bundle-mode.patch`.
 
-- `$BASE/yarn/metro/metro-npm-{ver}-{hash}.patch`
-- `$BASE/yarn/metro-runtime/metro-runtime-npm-{ver}-{hash}.patch`
-- `$BASE/patch-package/...` (npm / Yarn classic / bun / pnpm style)
+Ignore the `metro-dev-bytecode` and `metro-config` folders. They belong to an optional, experimental setup that this skill
+does not cover.
 
-Download patch files into a disposable scratch directory. If the environment blocks the usual scratch locations (e.g. creating
-`.claude/tmp` is denied), use a throwaway project-root directory like `.bundle-mode-tmp/` and delete it when done — do not
-block on the choice of scratch location.
+### Pick the files
 
-How to apply depends on the package manager detected in step 0. Read ONLY the matching reference file and follow it:
+Open the folder page and pick the files for the installed `metro` and `metro-runtime` versions from step 0. Prefer an exact
+version match. If there is none, the official patches README says that the closest version usually works. Tell the user which
+version you picked and why.
+
+If the folder, or a file for the needed format, is not there, stop. Tell the user what is missing and give them the official
+setup page: https://docs.swmansion.com/react-native-worklets/docs/bundleMode/setup. Do not look for the files in other places.
+
+### Ask before you download or apply
+
+Do not download a patch or change `node_modules` on your own. First show the user, in one message:
+
+1. The raw URL of each patch file. The raw URL is the folder path above on
+   `https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/...`; in `patch-package` file names, write
+   `+` as `%2B`.
+2. Where each file goes on disk.
+3. The exact commands that apply them, from the reference file for the package manager.
+
+Run the commands only after the user says yes. If the user says no, keep the changes from steps 1 and 2, do not patch, and
+tell the user that the patches are still missing, with the setup page link.
+
+Read ONLY the reference file for the package manager from step 0:
 
 - Yarn 2+ (berry) → [references/patching-yarn-berry.md](references/patching-yarn-berry.md)
 - npm or Yarn 1 classic → [references/patching-patch-package.md](references/patching-patch-package.md)
@@ -252,8 +270,8 @@ add a trivial worklet before treating it as a signal.)
 
 User says "enable bundle mode in my Expo app". Step 0 finds: `bun.lock` (bun), metro 0.84.4, no `babel.config.js` /
 `metro.config.js` (normal for Expo), no `react-native`-remapping resolver. Actions: generate both configs with
-`npx expo customize`, add the plugin options (step 1), wrap with `getBundleModeMetroConfig` (step 2), apply the two patches per
-[references/patching-bun.md](references/patching-bun.md) (step 3), verify the greps and restart with `npx expo start --clear`
+`npx expo customize`, add the plugin options (step 1), wrap with `getBundleModeMetroConfig` (step 2), show the patch commands from
+[references/patching-bun.md](references/patching-bun.md) and apply them after the user says yes (step 3), verify the greps and restart with `npx expo start --clear`
 (step 4). Result: imports work inside worklets, no SHA-1 errors, Fast Refresh reaches worklet runtimes.
 
 ## Gotchas
@@ -266,7 +284,7 @@ User says "enable bundle mode in my Expo app". Step 0 finds: `bun.lock` (bun), m
   re-run unpiped when in doubt.
 - Forgetting `--reset-cache` after enabling → stale transform, looks like nothing changed.
 - Only the babel option + metro config but no patches → SHA-1 errors / repeated reloads / no Fast Refresh on worklet runtimes.
-- After upgrading React Native / metro, the patch hashes change — refetch matching patches.
+- After upgrading React Native / metro, the patch hashes change — get the matching patches again through step 3.
 - Startup crash `RangeError: Maximum call stack size exceeded` + `Invariant Violation: "main" has not been registered` right
   after enabling → another resolver remaps `react-native` (uniwind, NativeWind) and cycles with the Bundle Mode shim — see
   [references/uniwind-remap-workaround.md](references/uniwind-remap-workaround.md).

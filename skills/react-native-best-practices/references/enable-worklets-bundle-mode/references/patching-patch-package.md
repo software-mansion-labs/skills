@@ -6,13 +6,20 @@ Use the **patch-package-format** patch files (named `metro+{ver}.patch` /
 npm commands for their yarn equivalents (`yarn patch-package` instead of
 `npx patch-package`, `yarn install` instead of `npm ci`).
 
+Show these commands to the user and run them only after the user says yes (step 3 of the skill).
+
+Download the two patch files into `./patches`, then run `npx patch-package`
+(`%2B` is the URL-encoded `+` in the file name). Example for metro 0.84.4:
+
 ```bash
-BASE=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches
+RAW=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches
+mkdir -p patches
+curl -fsSL -o patches/metro+0.84.4.patch "$RAW/patch-package/metro/metro%2B0.84.4.patch"
+curl -fsSL -o patches/metro-runtime+0.84.4.patch "$RAW/patch-package/metro-runtime/metro-runtime%2B0.84.4.patch"
+npx patch-package
 ```
 
-Download the patch files from `$BASE/patch-package/{metro,metro-runtime}/` into
-`./patches`, then run `npx patch-package`. Make sure a `prepare` or
-`postinstall` script runs `patch-package` so it re-applies after installs.
+Make sure a `prepare` or `postinstall` script runs `patch-package` so it re-applies after installs.
 
 **Check where each package physically sits first**
 (`ls -d node_modules/metro node_modules/metro-runtime node_modules/*/node_modules/metro-runtime node_modules/@*/*/node_modules/metro-runtime`).

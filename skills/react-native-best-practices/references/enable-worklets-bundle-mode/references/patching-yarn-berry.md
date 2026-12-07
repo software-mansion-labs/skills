@@ -3,8 +3,10 @@
 Applies the metro + metro-runtime Bundle Mode patches with Yarn Modern's
 builtin `patch:` protocol. Use the **yarn-format** patch files.
 
+Show these commands to the user and run them only after the user says yes (step 3 of the skill).
+
 ```bash
-BASE=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches
+RAW=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches
 ```
 
 Place the yarn-format patch files in `.yarn/patches/` and reference them via
@@ -16,9 +18,9 @@ identically; just make sure it isn't gitignored.) Example for metro 0.84.4:
 ```bash
 mkdir -p .yarn/patches
 curl -fsSL -o .yarn/patches/metro-npm-0.84.4-68d21d57b4.patch \
-  "$BASE/yarn/metro/metro-npm-0.84.4-68d21d57b4.patch"
+  "$RAW/yarn/metro/metro-npm-0.84.4-68d21d57b4.patch"
 curl -fsSL -o .yarn/patches/metro-runtime-npm-0.84.4-9533293c73.patch \
-  "$BASE/yarn/metro-runtime/metro-runtime-npm-0.84.4-9533293c73.patch"
+  "$RAW/yarn/metro-runtime/metro-runtime-npm-0.84.4-9533293c73.patch"
 ```
 
 `package.json` (root of the yarn project — in a workspace repo that's the

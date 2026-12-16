@@ -109,7 +109,7 @@ If you need access to the previous value, use `useAnimatedReaction` instead.
 
 Function components can accept a `ref` prop directly (React 19+). For older React versions, wrap with `React.forwardRef()`. Class components work directly.
 
-Built-in animated components: `Animated.View`, `Animated.Text`, `Animated.Image`, `Animated.ScrollView`, `Animated.FlatList`.
+Built-in animated components: `Animated.View`, `Animated.Text`, `Animated.Image`, `Animated.ScrollView`, `Animated.FlatList`. From 4.8.0 `Animated.Text` takes a shared value or a derived value as a child; do not wrap `TextInput` for text that follows a shared value (see Animating Text in `animations.md`).
 
 ### [useAnimatedRef](https://docs.swmansion.com/react-native-reanimated/docs/core/useAnimatedRef)
 

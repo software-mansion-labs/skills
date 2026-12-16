@@ -258,7 +258,7 @@ const transition = SharedTransition.duration(450).fadeContent();
 </Animated.View>
 ```
 
-A shared `Image` has no children, so `fadeContent()` does nothing on it. Give a shared `Text` the same `fontSize` on both screens and scale it with `transform`.
+`fadeContent({ fadeOut: { end: 0.5 }, fadeIn: { duration: 150 } })` sets the point of the move where the children are gone (default `1`, the end) and the length of the fade-in in milliseconds (default half of the transition). A child of the target view with an `entering` animation plays it in place of the fade-in. A shared `Image` has no children, so `fadeContent()` does nothing on it. Give a shared `Text` the same `fontSize` on both screens and scale it with `transform`.
 
 ---
 

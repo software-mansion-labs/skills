@@ -40,7 +40,7 @@ entering={FadeIn.delay(200).springify().damping(15)}
 
 ### Gotchas
 
-- **`nativeID` conflict (New Architecture)**: Reanimated uses `nativeID` internally for entering animations. Overwriting it breaks the animation. Wrap animated children in a plain `View` to work around this, especially with `TouchableWithoutFeedback`.
+- **`nativeID` conflict (New Architecture)**: Reanimated sets its own `nativeID` on an animated component to run the entering animation. A component that gets a different `nativeID` does not run its entering animation; from 4.8.0 a development warning says so, and `nativeID={undefined}` no longer stops the animation. Some parents, for example `TouchableWithoutFeedback` with a `nativeID`, give their `nativeID` to their child. Fix: put the `nativeID` on a plain `View` that wraps the animated component.
 - **View flattening**: Removing a non-animated parent triggers exiting animations in its children, but the parent will not wait for children to finish. Add `collapsable={false}` to the parent to prevent this.
 - **Spring-based animations**: Not yet available on the web platform.
 - **Performance**: Define animation builders outside of components or wrap with `useMemo`.

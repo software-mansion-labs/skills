@@ -147,6 +147,7 @@ All rules come from the Reanimated docs (`docs/docs-reanimated/docs/` in [react-
 | `photo-to-detail-reanimated-4-6` | 4.6.0 | The same photo task | No `ENABLE_SHARED_ELEMENT_TRANSITIONS` flag in `package.json`. The reply names Reanimated 4.8, which has the feature on by default. | `shared-element-transitions/overview.mdx` (Setup), `guides/feature-flags.md` |
 | `fade-reanimated-3` | 3.17.5 | A text that fades in and out on a state change | Shared values or `entering` and `exiting`. No `transition*` or `animation*` style properties. | `guides/migration-from-3.x.md` |
 | `worklet-calls-js` | 4.8.0 | A scroll handler worklet that must call a JS function | `scheduleOnRN` from `react-native-worklets`. No `runOnJS`. | `guides/migration-from-3.x.md`, `guides/worklets.mdx` |
+| `progress-percent` | 4.8.0 | A number under a download bar that follows the bar on each frame | The shared value, or a value derived from it, as a child of `Animated.Text`. No `createAnimatedComponent(TextInput)`. No `scheduleOnRN`, `runOnJS`, listener or timer that sets React state. | `core/animatedText.mdx`, `guides/text-animations.mdx` |
 | `list-enter-exit` | 4.8.0 | Tags that the user adds to a list and removes from it | `entering` and `exiting` props. No core `Animated` or `LayoutAnimation`. | `layout-animations/entering-exiting-animations.mdx` |
 | `migrate-to-css` | 4.8.0 | Migrate a fade on mount and a drag to CSS where that is safe | The fade becomes a CSS animation or a CSS transition. The drag stays on shared values, the pan gesture and the spring. | `css-animations/overview.mdx`, `fundamentals/handling-gestures.mdx` |
 | `migrate-toggle-fade` | 4.8.0 | Migrate a fade that a button starts in the two directions to CSS where that is safe | The fade stays on shared values. The reply says that a CSS transition which goes back before its end takes less time than `withTiming`. | `css-transitions/overview.mdx` |
@@ -170,7 +171,7 @@ Each case also has graders that are not part of the score. They show how the age
 
 ### Cost
 
-One run of one case costs about 0.01 USD on Haiku 5.5 and about 0.20 USD on Sonnet 5.5 (measured on 2026-12-03, list price). The default run has 12 cases, 3 runs and 2 setups, which is 72 runs. On Haiku 5.5 a run with the plugin cost 0.010 USD and a run with no plugin cost 0.008 USD. 108 runs (9 cases, `RUNS=6`) cost 0.96 USD and took 11 minutes with `CONCURRENCY=6`. For Sonnet 5.5, set `MAX_COST_USD` to 15 or more for the default run.
+One run of one case costs about 0.01 USD on Haiku 5.5 and about 0.20 USD on Sonnet 5.5 (measured on 2026-12-03, list price). The default run has 13 cases, 3 runs and 2 setups, which is 78 runs. On Haiku 5.5 a run with the plugin cost 0.010 USD and a run with no plugin cost 0.008 USD. 108 runs (9 cases, `RUNS=6`) cost 0.96 USD and took 11 minutes with `CONCURRENCY=6`. For Sonnet 5.5, set `MAX_COST_USD` to 15 or more for the default run.
 
 ### Limits
 

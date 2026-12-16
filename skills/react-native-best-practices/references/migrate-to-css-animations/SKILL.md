@@ -172,7 +172,7 @@ again; references/press-feedback.md)
 `-- NO  -> Migrate, or Needs approval if anything was noted
 ```
 
-Outside the walk, leave these alone: `entering`/`exiting` animations, layout transitions (`layout`), the `Keyframe` class, shared element transitions (a separate subsystem; judge a `useAnimatedStyle` on the same element on its own), a `useAnimatedProps` for a non-style prop on a non-SVG component (`text`, `contentOffset`, `scrollEnabled`), which CSS never covers, and React Native's own `Animated` API (`Animated.Value`, `Animated.timing`, `Animated.event` from `react-native`): count those sites separately in the inventory and name them in the report, so a file that animates only with them is never reported as having nothing to migrate.
+Outside the walk, leave these alone: `entering`/`exiting` animations, layout transitions (`layout`), the `Keyframe` class, shared element transitions (a separate subsystem; judge a `useAnimatedStyle` on the same element on its own), a `useAnimatedProps` for a non-style prop on a non-SVG component (`text`, `contentOffset`, `scrollEnabled`) and a shared value passed as a child of `Animated.Text` (4.8.0+), which CSS never covers, and React Native's own `Animated` API (`Animated.Value`, `Animated.timing`, `Animated.event` from `react-native`): count those sites separately in the inventory and name them in the report, so a file that animates only with them is never reported as having nothing to migrate.
 
 ## 3. Convert
 

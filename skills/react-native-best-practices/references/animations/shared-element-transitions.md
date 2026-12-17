@@ -49,7 +49,7 @@ Reanimated 4.8 also has these conditions:
 - **Android**: use `react-native-screens` 4.28 or newer. With an older version the app can crash at startup.
 - **React Navigation**: use `@react-navigation/native` 7.1.32 or newer. With an older version the transition back to the previous screen sometimes does not run on Android.
 
-If the person agrees to the flag on 4.2 to 4.7: set `"ENABLE_SHARED_ELEMENT_TRANSITIONS": true` in `reanimated.staticFeatureFlags` in the `package.json` of the app, run `pod install`, and build the native app again. Expo Go cannot change the flag. The experimental form supports only the native stack and has no `custom()`, `fadeContent()` or `progressAnimation()`. The documentation pages linked in this file describe 4.8 only, so find each identifier in `node_modules/react-native-reanimated/lib/typescript` before you use it.
+If the person agrees to the flag on 4.2 to 4.7: set `"ENABLE_SHARED_ELEMENT_TRANSITIONS": true` in `reanimated.staticFeatureFlags` in the `package.json` of the app, run `pod install` for iOS, and build the native app again. Expo Go cannot change the flag. The experimental form supports only the native stack and has no `custom()`, `fadeContent()` or `progressAnimation()`. On 4.5 to 4.7 the code in "The two necessary parts" works with the flag on, and it needs the boundaries too (tested on 4.7.1, Android). `SharedTransitionBoundary` does not exist before 4.5. The documentation pages linked in this file describe 4.8 only, so find each identifier in `node_modules/react-native-reanimated/lib/typescript` before you use it.
 
 ---
 
@@ -59,6 +59,8 @@ If the person agrees to the flag on 4.2 to 4.7: set `"ENABLE_SHARED_ELEMENT_TRAN
 2. Put each screen in a `SharedTransitionBoundary`. Set `isActive` to `true` only on the screen that the user sees. With React Navigation, `isActive` is the value of `useIsFocused()`, and the `screenLayout` prop of the navigator wraps all its screens.
 
 When the active boundary changes, Reanimated finds the views with the same tag in the old and the new boundary, and moves the old view to the place of the new view.
+
+The example leaves out the types, the data and the styles. If `findPhoto` can return `undefined`, handle that before you read `photo.id`.
 
 ```tsx
 import { FlatList, Pressable } from 'react-native';
@@ -279,7 +281,7 @@ When Reanimated cannot run a transition, the two views show in their own places 
 
 ## Common errors
 
-- **Tags without boundaries.** This is the most frequent error. The experimental form before 4.8 needed only the tag, and its examples show only the tag. On 4.8 no view moves without a `SharedTransitionBoundary` around each screen.
+- **Tags without boundaries.** This is the most frequent error. The documentation of the experimental form (4.2 to 4.7) shows only the tag. On 4.8, and on 4.7.1 with the flag, no view moves without a `SharedTransitionBoundary` around each screen.
 - **The feature flag on 4.8.** `ENABLE_SHARED_ELEMENT_TRANSITIONS` is on by default from 4.8.0. Do not add it to `package.json`.
 - **A boundary that is always active**: `isActive` or `isActive={true}` on each screen, or one boundary around the navigator. `isActive` must be `true` on one screen at a time.
 - **A boundary around one view.** The boundary marks a screen. Wrap the whole screen.

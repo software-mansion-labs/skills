@@ -13,6 +13,7 @@ Add this skill to give your AI coding agent accurate, current guidance for Softw
 | [SVG](./references/svg/) | React Native SVG: when to use vs expo-image/Skia/Lottie/Rive/fonts/WebView, installation, loading (URI/XML/file), touch events, filters, FilterImage, performance pitfalls, iOS memory leaks | Complete |
 | [On-device AI](./references/on-device-ai/) | Routes to the standalone `react-native-executorch` skill for setup, ready-made models and hooks, custom models and pipelines, and troubleshooting | Complete |
 | [Rich Text](./references/rich-text/) | Rich text editing with react-native-enriched, Markdown rendering with react-native-enriched-markdown | Complete |
+| [Migrate to CSS animations](./references/migrate-to-css-animations/) | Converting Reanimated shared value animations (useAnimatedStyle, useSharedValue, withTiming, withRepeat, withSequence, withDelay) to CSS transitions and animations: version detection, three verdicts (migrate, needs approval, keep on shared values), the with*/Easing mapping, reduced motion, colors, SVG, worked examples | Complete |
 | [Multithreading](./references/multithreading/) | react-native-worklets: Worker Runtimes, scheduling APIs, shared memory, Serializable, Synchronizable | Complete |
 | [Enable Worklets Bundle Mode](./references/enable-worklets-bundle-mode/) | Step-by-step Bundle Mode enablement for react-native-worklets (Expo, RN CLI, brownfield): babel plugin options, metro config helpers, mandatory metro + metro-runtime patches for every package manager (Yarn berry, npm/Yarn classic, bun, pnpm), verification, uniwind/NativeWind resolver workaround | Complete |
 | [Audio](./references/audio/) | React Native Audio API: playback (buffer sources, oscillators, streaming, queued playback), recording (file, data callback, graph processing), effects (gain, filters, delay, convolver, panner, waveshaper), analysis and visualization, worklets (custom processing, synthesis, UIRuntime/AudioRuntime), system integration (sessions, interruptions, notifications, permissions), testing | Complete |
@@ -55,6 +56,20 @@ react-native-best-practices/
     │   └── SKILL.md                      # Routes to the standalone react-native-executorch skill
     ├── rich-text/
     │   └── SKILL.md                      # Editor and renderer patterns, style customization
+    ├── migrate-to-css-animations/
+    │   ├── SKILL.md                      # Version detection, three verdicts, checks, convert, report, verify
+    │   ├── references/drivers.md         # Who writes and reads the shared value (questions 1, 9, 10)
+    │   ├── references/springs-and-clamp.md  # withSpring/withDecay stay; when withClamp never triggers
+    │   ├── references/properties.md      # Supported properties per version, keyword routing
+    │   ├── references/value-functions.md # Affine values, interpolate stops, two drivers, value kinds
+    │   ├── references/easing.md          # Easing.* to CSS timing functions, sampling and approximations
+    │   ├── references/imperative-control.md  # cancel, pause, reverse, restart, stop a loop
+    │   ├── references/callbacks.md       # with* callbacks to onCSS* events, with examples
+    │   ├── references/press-feedback.md  # Reversal: press/hover/focus to pseudo-selectors or state, toggles
+    │   ├── references/transitions-and-animations.md  # with* compositions to transitions or animations
+    │   ├── references/reduced-motion.md  # Guard forms, resting values, ReducedMotionConfig
+    │   ├── references/colors.md          # Gamma-corrected vs sRGB color gaps
+    │   └── references/svg.md             # SVG floors, animatedProps, unsupported attributes
     ├── multithreading/
     │   ├── SKILL.md                      # Runtime model, API decision tree, critical rules
     │   ├── threading-api.md              # Scheduling APIs, Worker Runtimes, sync/async

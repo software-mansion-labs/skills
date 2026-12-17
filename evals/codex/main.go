@@ -81,6 +81,8 @@ type grader struct {
 	Match      string      `yaml:"match"`
 	Tool       string      `yaml:"tool"`
 	InputMatch string      `yaml:"input_match"`
+	Min        *int        `yaml:"min"`
+	Max        *int        `yaml:"max"`
 	Arm        string      `yaml:"arm"`
 	expression *regexp.Regexp
 }
@@ -817,9 +819,9 @@ func sumTokens(events []codexEvent) tokenUsage {
 }
 
 // grade follows the two-arm rules of claude plugin eval: a check with `arm: with-only` and a
-// `tool_used` check on Skill do not count in the score, and the arm no-skill skips them.
+// `tool_used` check on Skill without `arm: both` do not count in the score, and the arm no-skill skips them.
 func grade(g grader, arm string, calls []toolCall, app, lastMessage string) checkResult {
-	withOnly := g.Arm == "with-only" || (g.Type == "tool_used" && g.Tool == "Skill")
+	withOnly := g.Arm == "with-only" || (g.Type == "tool_used" && g.Tool == "Skill" && g.Arm != "both")
 	check := checkResult{Name: g.Name, Type: g.Type, WithOnly: withOnly, Scored: !withOnly, tool: g.Tool}
 	if withOnly && arm == noSkill {
 		check.Status, check.Scored = "skipped", false
@@ -830,7 +832,7 @@ func grade(g grader, arm string, calls []toolCall, app, lastMessage string) chec
 	case "regex":
 		passed = regexPasses(g, calls, app, lastMessage)
 	case "tool_used":
-		passed = toolWasUsed(g, calls)
+		passed = toolUseCountInRange(g, calls)
 	default:
 		check.Status, check.Scored = "not evaluated", false
 		return check
@@ -871,10 +873,19 @@ func traceLine(call toolCall) string {
 	}{"tool_use", call})
 }
 
-func toolWasUsed(g grader, calls []toolCall) bool {
-	return slices.ContainsFunc(calls, func(call toolCall) bool {
-		return call.Name == g.Tool && g.expression.MatchString(compactJSON(call.Input))
-	})
+// toolUseCountInRange follows claude plugin eval: `min` is 1 by default and `max` has no default.
+func toolUseCountInRange(g grader, calls []toolCall) bool {
+	count := 0
+	for _, call := range calls {
+		if call.Name == g.Tool && g.expression.MatchString(compactJSON(call.Input)) {
+			count++
+		}
+	}
+	minimum := 1
+	if g.Min != nil {
+		minimum = *g.Min
+	}
+	return count >= minimum && (g.Max == nil || count <= *g.Max)
 }
 
 // compactJSON keeps `<`, `>` and `&` as they are, the same as the trace of claude plugin eval.

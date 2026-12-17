@@ -55,3 +55,40 @@ func TestReanimatedCasesLoad(t *testing.T) {
 		}
 	}
 }
+
+func TestToolUseCountInRange(t *testing.T) {
+	zero, one := 0, 1
+	calls := []toolCall{
+		{"Read", commandInput{"cat .agents/skills/react-native-best-practices/SKILL.md"}},
+		{"Read", commandInput{"cat .agents/skills/react-native-best-practices/references/animations/animations.md"}},
+	}
+	tests := []struct {
+		name     string
+		min, max *int
+		want     bool
+	}{
+		{"default minimum of 1", nil, nil, true},
+		{"maximum of 0", &zero, &zero, false},
+		{"maximum of 1", &zero, &one, true},
+	}
+	for _, test := range tests {
+		g := grader{Name: test.name, Type: "tool_used", Tool: "Read", InputMatch: "references/animations/", Min: test.min, Max: test.max}
+		if err := g.compile(); err != nil {
+			t.Fatal(err)
+		}
+		if got := toolUseCountInRange(g, calls); got != test.want {
+			t.Errorf("%s: toolUseCountInRange() = %t, want %t", test.name, got, test.want)
+		}
+	}
+}
+
+func TestGradeScoresArmBothInTheNoSkillArm(t *testing.T) {
+	g := grader{Name: "skill", Type: "tool_used", Tool: "Skill", Arm: "both"}
+	if err := g.compile(); err != nil {
+		t.Fatal(err)
+	}
+	check := grade(g, noSkill, nil, "", "")
+	if !check.Scored || check.Status != "failed" {
+		t.Errorf("grade() = %+v, want a scored check that failed", check)
+	}
+}

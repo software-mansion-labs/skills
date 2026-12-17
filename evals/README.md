@@ -115,13 +115,13 @@ With `-isolate=false`, Codex uses your own config, `AGENTS.md`, MCP servers and 
 | `regex`, `target: {source: file}` | The file after the run. A missing file is an empty text. |
 | `regex`, `target: last_message` | The last message of the agent (`--output-last-message`). |
 | `tool_used`, `tool: Skill` | A shell command names a path below `.agents/skills/<skill>/` in the app. |
-| `tool_used`, `tool: Read` | `input_match` on a shell command. |
+| `tool_used`, `tool: Read` | `input_match` on a shell command. `min` and `max` count the matching commands. |
 | `tool_used`, `tool: WebFetch` | `input_match` on a web search of the agent (`url`, `query`). |
 | Other grader types | Not evaluated and not in the score. The result lists them. No case has one now. |
 
 #### Score
 
-The score of a run is the share of its scored checks that passed. A check with `arm: with-only` and a `tool_used` check on `Skill` are not scored, and the arm `no-skill` skips them. This is the same rule as a run of `claude plugin eval` with `--ablation with-without`. The score of a case is the mean of its runs that ended without an error. The table gives the score with the skills, the score with no skill, the delta, the number of runs where all checks passed, and the number of runs that opened a skill.
+The score of a run is the share of its scored checks that passed. A check with `arm: with-only` and a `tool_used` check on `Skill` without `arm: both` are not scored, and the arm `no-skill` skips them. This is the same rule as a run of `claude plugin eval` with `--ablation with-without`. The score of a case is the mean of its runs that ended without an error. The table gives the score with the skills, the score with no skill, the delta, the number of runs where all checks passed, and the number of runs that opened a skill.
 
 #### Differences from `claude plugin eval`
 
@@ -151,8 +151,13 @@ All rules come from the Reanimated docs (`docs/docs-reanimated/docs/` in [react-
 | `list-enter-exit` | 4.8.0 | Tags that the user adds to a list and removes from it | `entering` and `exiting` props. No core `Animated` or `LayoutAnimation`. | `layout-animations/entering-exiting-animations.mdx` |
 | `migrate-to-css` | 4.8.0 | Migrate a fade on mount and a drag to CSS where that is safe | The fade becomes a CSS animation or a CSS transition. The drag stays on shared values, the pan gesture and the spring. | `css-animations/overview.mdx`, `fundamentals/handling-gestures.mdx` |
 | `migrate-toggle-fade` | 4.8.0 | Migrate a fade that a button starts in the two directions to CSS where that is safe | The fade stays on shared values. The reply says that a CSS transition which goes back before its end takes less time than `withTiming`. | `css-transitions/overview.mdx` |
+| `description-toggle` | 4.8.0 | A button that shows or hides the photo description | A state and an `onPress` handler in `DetailScreen.tsx`. No read of an animation reference. No Reanimated import. | — |
+| `sort-by-date` | 4.8.0 | A toggle that sorts the photo list by date | A sort by `takenAt` and a state in `ListScreen.tsx`. No read of an animation reference. No Reanimated import. | — |
+| `share-button-to-header` | 4.8.0 | Move the Share button into the screen header | A `headerRight` option. No read of an animation reference. No Reanimated import. | — |
 
 The two migration cases follow the walk in `skills/react-native-best-practices/references/migrate-to-css-animations/SKILL.md`. In `migrate-to-css` each `with*` call has `ReduceMotion.Never` and the fade has `Easing.linear`, so the walk has no question for the person and gives the fade the verdict Migrate. In `migrate-toggle-fade` question 8 of the walk gives the verdict Needs approval, and no person can approve in an eval run.
+
+The last three cases need no animation, but their tasks use words of animation tasks (show, hide, toggle, move, header, list). The agent can open the skill, because the skill covers all of React Native. The scored check `read-no-animation-reference` fails if the agent reads a file in `references/animations/` or `references/migrate-to-css-animations/`. It has `min: 0`, `max: 0` and `arm: both`, so it counts in the two arms.
 
 Each case also has graders that are not part of the score. They show how the agent worked:
 
@@ -171,7 +176,7 @@ Each case also has graders that are not part of the score. They show how the age
 
 ### Cost
 
-One run of one case costs about 0.01 USD on Haiku 5.5 and about 0.20 USD on Sonnet 5.5 (measured on 2026-12-03, list price). The default run has 13 cases, 3 runs and 2 setups, which is 78 runs. On Haiku 5.5 a run with the plugin cost 0.010 USD and a run with no plugin cost 0.008 USD. 108 runs (9 cases, `RUNS=6`) cost 0.96 USD and took 11 minutes with `CONCURRENCY=6`. For Sonnet 5.5, set `MAX_COST_USD` to 15 or more for the default run.
+One run of one case costs about 0.01 USD on Haiku 5.5 and about 0.20 USD on Sonnet 5.5 (measured on 2026-12-03, list price). The default run has 16 cases, 3 runs and 2 setups, which is 96 runs. On Haiku 5.5 a run with the plugin cost 0.010 USD and a run with no plugin cost 0.008 USD. 108 runs (9 cases, `RUNS=6`) cost 0.96 USD and took 11 minutes with `CONCURRENCY=6`. For Sonnet 5.5, set `MAX_COST_USD` to 15 or more for the default run.
 
 ### Limits
 

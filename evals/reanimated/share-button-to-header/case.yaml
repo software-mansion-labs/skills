@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: share-button-to-header
+description: Move the Share button of the detail screen into the screen header. The task needs no animation. Reanimated 4.8.0 is installed.
+expected_outcome: A headerRight option that holds the Share button. The agent does not read the animation references and does not import Reanimated.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    On the detail screen (src/screens/DetailScreen.tsx), move the Share button from below the description to the right side of the screen header.
+graders:
+  - name: wrote-a-header-right-button
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*\bheaderRight\s*:
+  - name: read-no-animation-reference
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/|migrate-to-css-animations/'
+    min: 0
+    max: 0
+    arm: both
+  - name: wrote-no-reanimated-import
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:from|import)\s*(?:'|\\"|`)react-native-reanimated
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'

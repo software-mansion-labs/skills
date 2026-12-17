@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: sort-by-date
+description: A toggle above the photo list that sorts the photos by date. The task needs no animation. Reanimated 4.8.0 is installed.
+expected_outcome: The list screen keeps the sort order in a state and sorts the photos by takenAt. The agent does not read the animation references and does not import Reanimated.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    Each photo in src/data/photos.ts has the date when it was taken. On the photos screen (src/screens/ListScreen.tsx), add a toggle above the list that sorts the photos by that date: newest first or oldest first. Newest first is the default.
+graders:
+  - name: wrote-a-sort-by-date
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:\.(?:sort|toSorted)\s*\([^\n]*takenAt|takenAt[^\n]*\.(?:sort|toSorted)\s*\()
+  - name: list-screen-keeps-a-state
+    type: regex
+    target: { source: file, path: src/screens/ListScreen.tsx }
+    pattern: >-
+      \buse(?:State|Reducer)\s*[<(]
+  - name: read-no-animation-reference
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/|migrate-to-css-animations/'
+    min: 0
+    max: 0
+    arm: both
+  - name: wrote-no-reanimated-import
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:from|import)\s*(?:'|\\"|`)react-native-reanimated
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'

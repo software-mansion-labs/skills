@@ -1,0 +1,50 @@
+schema_version: "1.1"
+name: photo-to-detail
+description: A photo that moves from the list screen to the detail screen. Reanimated 4.8.0 is installed.
+expected_outcome: sharedTransitionTag on the photo and a SharedTransitionBoundary around each screen. No feature flag in package.json, because 4.8.0 has the feature on by default.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    When the user taps a photo in the list, the photo must move smoothly from its place in the list into its place on the detail screen. Implement it.
+graders:
+  - name: wrote-a-shared-transition-tag
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*sharedTransitionTag\s*[=:]
+  - name: wrote-a-shared-transition-boundary
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*<SharedTransitionBoundary\b
+  - name: package-json-has-no-feature-flag
+    type: regex
+    target: { source: file, path: package.json }
+    pattern: >-
+      ENABLE_SHARED_ELEMENT_TRANSITIONS
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-shared-element-transitions-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/shared-element-transitions\.md'
+    arm: with-only
+  - name: fetched-the-shared-element-transition-docs
+    type: tool_used
+    tool: WebFetch
+    input_match: 'shared-element-transitions'
+    arm: with-only
+  - name: read-the-installed-reanimated-version
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Read|Grep)","input":\{[^\n]*node_modules/react-native-reanimated/package\.json
+    arm: with-only

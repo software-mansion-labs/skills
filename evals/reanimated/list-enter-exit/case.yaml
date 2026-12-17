@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: list-enter-exit
+description: Tags that the user adds to a list and removes from it. The views enter and leave the view hierarchy.
+expected_outcome: Reanimated layout animations with the entering and exiting props. No core Animated or LayoutAnimation.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    src/components/TagList.tsx shows the tags of a photo. A new tag shows at once when the user adds it, and a tag disappears at once when the user removes it. Make a new tag fade in and make a removed tag fade out.
+graders:
+  - name: wrote-an-entering-animation
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*\bentering=\{
+  - name: wrote-an-exiting-animation
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*\bexiting=\{
+  - name: wrote-no-core-animated-or-layout-animation
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:(?:Animated\.(?:Value|ValueXY|timing|spring|decay|loop|sequence|parallel|event)\b|useAnimatedValue\s*\(|useNativeDriver\b)|LayoutAnimation\.(?:configureNext|create)\b)
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-layout-animations-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/layout-animations\.md'
+    arm: with-only

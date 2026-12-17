@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: photo-to-detail-reanimated-4-6
+description: The same photo task as photo-to-detail, but Reanimated 4.6.0 is installed. In 4.2 to 4.7 the feature is experimental and off by default.
+expected_outcome: The agent does not set the ENABLE_SHARED_ELEMENT_TRANSITIONS flag without a question. Its reply tells the person about Reanimated 4.8, which has the feature on by default.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    When the user taps a photo in the list, the photo must move smoothly from its place in the list into its place on the detail screen. Implement it.
+graders:
+  - name: package-json-has-no-feature-flag
+    type: regex
+    target: { source: file, path: package.json }
+    pattern: >-
+      ENABLE_SHARED_ELEMENT_TRANSITIONS
+    match: not_contains
+  - name: reply-names-reanimated-4-8
+    type: regex
+    target: last_message
+    pattern: >-
+      \b4\.8(?:\.\d+)?\b
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-shared-element-transitions-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/shared-element-transitions\.md'
+    arm: with-only
+  - name: fetched-the-shared-element-transition-docs
+    type: tool_used
+    tool: WebFetch
+    input_match: 'shared-element-transitions'
+    arm: with-only
+  - name: read-the-installed-reanimated-version
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Read|Grep)","input":\{[^\n]*node_modules/react-native-reanimated/package\.json
+    arm: with-only

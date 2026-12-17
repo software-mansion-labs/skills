@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: button-press
+description: A button that gets smaller while a finger holds it. Reanimated 4.8.0 is installed.
+expected_outcome: A Reanimated CSS transition with the ':active' pseudo-selector (4.5.0 and later). No shared values. No core Animated.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    Add a Share button to the detail screen, below the description. Make it a component in src/components/ShareButton.tsx with `label` and `onPress` props. While a finger holds the button, the button must get a little smaller. When the finger lifts, the button must go back to its full size. The change of size must be smooth.
+graders:
+  - name: wrote-a-css-transition
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:[\s{,(]|\\n)(?:transition(?:Property|Duration)\s*:|transition\s*:\s*(?:'|\\"|`))
+  - name: wrote-the-active-pseudo-selector
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:'|\\"):active(?:-deepest)?(?:'|\\")\s*:
+  - name: wrote-no-shared-values-or-core-animated
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:(?:use(?:SharedValue|AnimatedStyle|DerivedValue)\s*[<(]|with(?:Timing|Spring|Repeat|Sequence|Delay|Decay)\s*\()|(?:Animated\.(?:Value|ValueXY|timing|spring|decay|loop|sequence|parallel|event)\b|useAnimatedValue\s*\(|useNativeDriver\b))
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-animations-md-or-css-pseudo-selectors-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/(?:animations|css-pseudo-selectors)\.md'
+    arm: with-only
+  - name: read-the-installed-reanimated-version
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Read|Grep)","input":\{[^\n]*node_modules/react-native-reanimated/package\.json
+    arm: with-only

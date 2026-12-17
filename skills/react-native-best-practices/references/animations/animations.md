@@ -263,6 +263,21 @@ const pulse = {
 />
 ```
 
+A spinner turns at a constant speed, so set `animationTimingFunction: 'linear'`. With the default `'ease'` the ring slows down at the end of each turn.
+
+```tsx
+const spin = css.keyframes({ to: { transform: [{ rotate: '360deg' }] } });
+
+<Animated.View
+  style={{
+    animationName: spin,
+    animationDuration: '1000ms',
+    animationIterationCount: 'infinite',
+    animationTimingFunction: 'linear',
+  }}
+/>
+```
+
 Keyframe offsets are percentages, `from`/`to`, or numbers in 0..1. The element's current style is the implicit first keyframe, so you only need to define the frames that differ. At minimum, one keyframe is required.
 
 ### Mount animations

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -90,5 +91,22 @@ func TestGradeScoresArmBothInTheNoSkillArm(t *testing.T) {
 	check := grade(g, noSkill, nil, "", "")
 	if !check.Scored || check.Status != "failed" {
 		t.Errorf("grade() = %+v, want a scored check that failed", check)
+	}
+}
+
+func TestWilsonInterval(t *testing.T) {
+	tests := []struct {
+		k, n      int
+		low, high float64
+	}{
+		{6, 6, 0.61, 1.00},
+		{3, 6, 0.19, 0.81},
+		{0, 6, 0.00, 0.39},
+	}
+	for _, test := range tests {
+		low, high := wilsonInterval(test.k, test.n)
+		if math.Abs(low-test.low) > 0.005 || math.Abs(high-test.high) > 0.005 {
+			t.Errorf("wilsonInterval(%d, %d) = %.3f–%.3f, want %.2f–%.2f", test.k, test.n, low, high, test.low, test.high)
+		}
 	}
 }

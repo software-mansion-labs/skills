@@ -121,7 +121,7 @@ With `-isolate=false`, Codex uses your own config, `AGENTS.md`, MCP servers and 
 
 #### Score
 
-The score of a run is the share of its scored checks that passed. A check with `arm: with-only` and a `tool_used` check on `Skill` without `arm: both` are not scored, and the arm `no-skill` skips them. This is the same rule as a run of `claude plugin eval` with `--ablation with-without`. The score of a case is the mean of its runs that ended without an error. The table gives the score with the skills, the score with no skill, the delta, the number of runs where all checks passed, and the number of runs that opened a skill.
+The score of a run is the share of its scored checks that passed. A check with `arm: with-only` and a `tool_used` check on `Skill` without `arm: both` are not scored, and the arm `no-skill` skips them. This is the same rule as a run of `claude plugin eval` with `--ablation with-without`. The score of a case is the mean of its runs that ended without an error. The table gives the score with the skills, the score with no skill, the delta, the number of runs where all checks passed with its 95% interval (see [How to read the numbers](#how-to-read-the-numbers)), and the number of runs that opened a skill.
 
 #### Differences from `claude plugin eval`
 
@@ -170,6 +170,8 @@ Each case also has graders that are not part of the score. They show how the age
 - The score of one run is the share of its scored graders that passed. `1.00` means that all checks passed.
 - The score of a case is the mean of its runs. `WITH` is the score with the plugin. `W/OUT` is the score with no plugin. `Δ` is `WITH` minus `W/OUT`.
 - `task eval:reanimated:summary` also gives the number of runs where all checks passed and the number of runs where the agent opened the skill.
+- Next to each "k of n" the table gives a 95% Wilson score interval for the share of runs where all checks passed. Of intervals made this way, 95% hold the true share.
+- With 6 runs the interval is wide: 6 of 6 gives 0.61–1.00 and 3 of 6 gives 0.19–0.81. Two results with intervals that overlap do not show a difference.
 - One run tells you little. Use three or more runs before you compare two results.
 - With `--ablation none` there is no run with no plugin, and the graders that show how the agent worked count in the score. Do not compare these scores with the scores of a normal run.
 - A result with `"partial": true` did not finish. Do not compare it with full results.

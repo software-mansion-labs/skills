@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"math"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -982,8 +983,8 @@ func notEvaluatedChecks(results []runResult) []notEvaluatedCheck {
 func renderTable(suite suiteResult) string {
 	var lines []string
 	lines = append(lines,
-		"| Case | Score with skill | Score with no skill | Delta | Runs with all checks passed, with skill | Runs with all checks passed, no skill | Runs that opened a skill |",
-		"|---|---|---|---|---|---|---|",
+		"| Case | Score with skill | Score with no skill | Delta | Runs with all checks passed, with skill | 95% interval, with skill | Runs with all checks passed, no skill | 95% interval, no skill | Runs that opened a skill |",
+		"|---|---|---|---|---|---|---|---|---|",
 	)
 	var caseNames []string
 	for _, result := range suite.Runs {
@@ -998,9 +999,11 @@ func renderTable(suite suiteResult) string {
 		if withScore != nil && withoutScore != nil {
 			delta = fmt.Sprintf("%.2f", *withScore-*withoutScore)
 		}
-		lines = append(lines, fmt.Sprintf("| %s | %s | %s | %s | %s | %s | %s |",
+		lines = append(lines, fmt.Sprintf("| %s | %s | %s | %s | %s | %s | %s | %s | %s |",
 			name, formatScore(withScore), formatScore(withoutScore), delta,
-			countOf(with, allPassed), countOf(without, allPassed), countOf(with, openedSkill)))
+			countOf(with, allPassed), allPassedInterval(with),
+			countOf(without, allPassed), allPassedInterval(without),
+			countOf(with, openedSkill)))
 	}
 	lines = append(lines, "", fmt.Sprintf("Model: %s. Isolated Codex config: %t.", suite.Model, suite.Isolated))
 	lines = append(lines, "", "Checks not evaluated (left out of the score):", "")
@@ -1060,13 +1063,36 @@ func countOf(results []runResult, predicate func(runResult) bool) string {
 	if len(results) == 0 {
 		return "—"
 	}
+	return fmt.Sprintf("%d of %d", countMatching(results, predicate), len(results))
+}
+
+func allPassedInterval(results []runResult) string {
+	if len(results) == 0 {
+		return "—"
+	}
+	low, high := wilsonInterval(countMatching(results, allPassed), len(results))
+	return fmt.Sprintf("%.2f–%.2f", low, high)
+}
+
+// wilsonInterval gives the 95% Wilson score interval for k successes in n trials.
+func wilsonInterval(k, n int) (low, high float64) {
+	const z = 1.96
+	trials := float64(n)
+	rate := float64(k) / trials
+	denominator := 1 + z*z/trials
+	center := (rate + z*z/(2*trials)) / denominator
+	halfWidth := z / denominator * math.Sqrt(rate*(1-rate)/trials+z*z/(4*trials*trials))
+	return max(0, center-halfWidth), min(1, center+halfWidth)
+}
+
+func countMatching(results []runResult, predicate func(runResult) bool) int {
 	count := 0
 	for _, result := range results {
 		if predicate(result) {
 			count++
 		}
 	}
-	return fmt.Sprintf("%d of %d", count, len(results))
+	return count
 }
 
 func allPassed(result runResult) bool { return result.Score != nil && *result.Score == 1 }

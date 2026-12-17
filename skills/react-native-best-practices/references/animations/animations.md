@@ -50,6 +50,8 @@ Check the installed version first (see `SKILL.md`). Everything below works from 
 | CSS on `react-native-svg` components, web | 4.5.0 |
 | Pseudo-selectors (`:hover`, `:active`, `:active-deepest`, `:focus`, `:focus-within`) | 4.5.0 |
 | CSS animation and transition callbacks (`onCSSAnimation*`, `onCSSTransition*`) | 4.6.0 |
+| `backgroundImage` gradients (linear and radial) in CSS transitions and CSS animations; on web the gradient switches at the midpoint instead of animating | 4.8.0 |
+| Keyword properties `borderCurve` (iOS), `objectFit` (iOS and Android), `verticalAlign` (Android; web has it from 4.0.0) and `writingDirection` (iOS) | 4.8.0 |
 
 ---
 
@@ -401,9 +403,7 @@ This updates the native text node directly on the UI thread, bypassing React and
 
 ## Infinite Animations
 
-CSS animations with `animationIterationCount: 'infinite'` clean up automatically on unmount.
-
-For shared value infinite animations, always cancel them in the `useEffect` cleanup:
+CSS animations with `animationIterationCount: 'infinite'` clean up automatically on unmount, and so does a shared value animation: `useSharedValue` cancels it when the component unmounts. Cancel explicitly to stop a loop early, or for values created with `makeMutable`:
 
 ```tsx
 useEffect(() => {
@@ -447,14 +447,14 @@ Most React Native style properties are animatable. Key exceptions and platform n
 
 ## Threading: scheduleOnRN instead of runOnJS
 
-`runOnJS` is removed in Reanimated 4. Use `scheduleOnRN` to call JS-thread functions from a worklet. Arguments are passed directly, not curried:
+`runOnJS` still works but is deprecated from Reanimated 4.1.0 (4.0.x has only `runOnJS`); use `scheduleOnRN` to call JS-thread functions from a worklet. Arguments are passed directly, not curried:
 
 ```tsx
-// Reanimated 3 (removed)
+// Reanimated 3 and 4.0.x; deprecated from 4.1.0, still works
 runOnJS(setCount)(newCount);
 
-// Reanimated 4
+// Reanimated 4.1.0+, preferred
 scheduleOnRN(setCount, newCount);
 ```
 
-`scheduleOnRN` schedules the call asynchronously on the React Native runtime. Functions passed to `scheduleOnRN` must be defined in JS thread scope (they cannot be created inside worklets or animation callbacks).
+Import it from `react-native-worklets`. It schedules the call asynchronously on the JS thread; the function passed to it must be defined there (component body or module scope), not inside a worklet.

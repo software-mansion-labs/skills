@@ -1,21 +1,22 @@
 ---
 name: animations
-description: "Production animation patterns for React Native using Reanimated 4, Skia, WebGPU, and TypeGPU. Covers CSS transitions, CSS animations, CSS pseudo-selectors, CSS callbacks, shared value animations, canvas animations with react-native-skia, GPU shader animations, layout animations, scroll-driven animations, particle systems, procedural noise, SDF rendering, performance tuning, and accessibility. Trigger on: Reanimated, useSharedValue, useAnimatedStyle, withSpring, withTiming, withDecay, withRepeat, withSequence, CSS transition, CSS animation, layout animation, FadeIn, SlideIn, ZoomIn, LinearTransition, keyframe, interpolate, scrollTo, useFrameCallback, react-native-skia, Skia Canvas, Atlas, usePathInterpolation, usePathValue, useClock, useTexture, SKSL, interpolateColors, Picture API, canvas animation, sprite animation, WebGPU, react-native-wgpu, TypeGPU, GPU shader, WGSL, particle system, Perlin noise, SDF, Three.js, react-three-fiber, animation performance, or any request to animate UI in React Native."
+description: "Production animation patterns for React Native using Reanimated 4, Skia, WebGPU, and TypeGPU. Covers CSS transitions, CSS animations, CSS pseudo-selectors and callbacks, shared value animations, canvas animations with react-native-skia, GPU shader animations, layout animations, scroll-driven animations, particle systems, procedural noise, SDF rendering, performance tuning, and accessibility. Trigger on: Reanimated, useSharedValue, useAnimatedStyle, withSpring, withTiming, withDecay, withRepeat, withSequence, CSS transition, CSS animation, FadeIn, SlideIn, ZoomIn, LinearTransition, keyframe, interpolate, scrollTo, useFrameCallback, react-native-skia, Skia Canvas, Atlas, usePathInterpolation, usePathValue, useClock, useTexture, SKSL, interpolateColors, Picture API, sprite animation, WebGPU, react-native-wgpu, TypeGPU, WGSL, Perlin noise, SDF, Three.js, react-three-fiber, animation performance, or any request to animate UI in React Native."
 ---
 
 # Animations
 
 Software Mansion's production animation patterns for React Native on Reanimated 4 and the New Architecture.
 
-Load at most one reference file per question. For API signatures and config options, webfetch the documentation pages linked in each reference file.
+Load at most one reference file per question; `animations.md` may be read together with `css-pseudo-selectors.md`. For API signatures and config options, webfetch the documentation pages linked in each reference file.
 
 ## Version Check
 
-Read the installed Reanimated version before writing animation code: `node_modules/react-native-reanimated/package.json` or the lockfile, not the `package.json` range. Reanimated 3.x has no CSS transitions or animations; use shared values there. On 4.x, a feature used below the version that added it (table in `animations.md`) is silently ignored or throws: do not emit it, and if the user asked for that feature, say which version adds it.
+Read the installed Reanimated version before writing animation code: `node_modules/react-native-reanimated/package.json` or the lockfile, not the `package.json` range. Reanimated 3.x has no CSS transitions or animations; use shared values there. On 4.x, a feature used below the version that added it (CSS table in `animations.md`; other APIs carry their floor where they are described) is silently ignored or throws: do not emit it, and if the user asked for that feature, say which version adds it.
 
 ## Critical Rules
 
-- **NEVER use `runOnJS`**. It is removed in Reanimated 4. Use `scheduleOnRN(fn, ...args)` from `react-native-worklets` instead. This applies everywhere: scroll handlers, gesture callbacks, `useAnimatedReaction`, `useFrameCallback`, and any other worklet context.
+- **Use CSS, not shared values, for a change driven by state, a loop, keyframes, or press feedback.** Write a CSS transition (`transitionProperty`) or a CSS animation (`animationName` keyframes, `animationIterationCount: 'infinite'` for a spinner or a pulse); press feedback uses `:active` from 4.5.0. Use shared values (`useSharedValue` + `useAnimatedStyle`) only for a gesture, scroll, or per-frame math, or on Reanimated 3, which has no CSS (see Version Check). Read `animations.md` for the decision tree and the CSS patterns.
+- **Call JS from a worklet with `scheduleOnRN(fn, ...args)`** (scroll handlers, gesture callbacks, `useAnimatedReaction`, `useFrameCallback`, animation callbacks) and schedule UI work from the JS thread with `scheduleOnUI(fn, ...args)`. Both come from `react-native-worklets` (0.5.0+, required by Reanimated 4.1.0+). On Reanimated 4.0.x use `runOnJS`/`runOnUI`; later versions keep them as deprecated wrappers. `react-native-reanimated` re-exports `runOnJS` but not `scheduleOnRN`.
 
 ## References
 
@@ -23,9 +24,9 @@ Read the installed Reanimated version before writing animation code: `node_modul
 |------|-------------|
 | `animations.md` | Choosing between CSS transitions, CSS animations, and shared value animations; CSS feature availability by Reanimated version; CSS transition and CSS animation patterns and rules; CSS callbacks (`onCSS*`, 4.6.0+); animating text; infinite animation cleanup; `scheduleOnRN` |
 | `css-pseudo-selectors.md` | Interaction state without React state: `:hover`, `:active`, `:active-deepest`, `:focus`, `:focus-within` (4.5.0+), selector precedence, the property lock, per-platform press traps |
-| `animation-functions.md` | Gotchas and rules for core hooks (`useSharedValue`, `useAnimatedStyle`, `useAnimatedProps`, `useDerivedValue`); `withSpring` config modes; `withRepeat` and `withClamp` caveats; composing animations |
-| `layout-animations.md` | Entering/exiting animation gotchas (`nativeID` conflict, view flattening); layout transitions; keyframe animation rules; list item animations (`itemLayoutAnimation`); shared element transitions |
-| `scroll-and-events.md` | Scroll-driven animation patterns (`useAnimatedScrollHandler`, `scrollTo`, `useScrollOffset`); `useAnimatedReaction` patterns; `useFrameCallback`; `measure` rules |
+| `animation-functions.md` | Gotchas and rules for core hooks (`useSharedValue`, `useAnimatedStyle`, `useAnimatedProps`, `useDerivedValue`); `withSpring` config modes and presets (`GentleSpringConfig`); `withRepeat` and `withClamp` caveats; composing animations |
+| `layout-animations.md` | Entering/exiting animation gotchas (`nativeID` conflict, view flattening); `withInitialValues`/`withTargetValues`; layout transitions; keyframe animation rules; list item animations (`itemLayoutAnimation`); shared element transitions |
+| `scroll-and-events.md` | Scroll-driven animation patterns (`useAnimatedScrollHandler`, `scrollTo`, `useScrollOffset`); `useAnimatedReaction` patterns; `useFrameCallback`, `useTimestamp`; `interpolate`, `interpolateColor`; `measure` rules |
 | `canvas-animations.md` | Canvas animations with `@shopify/react-native-skia`; Reanimated integration (shared values as direct props); `interpolateColors`; retained vs immediate mode (Picture API); path animations (`usePathInterpolation`, `usePathValue`); `useClock`; gesture integration and element tracking; SKSL runtime shaders and image filters; textures |
 | `canvas-atlas.md` | Atlas for batched sprite/tile animation; `useTexture`, `useRSXformBuffer`; RSXform matrix format (`[scos, ssin, tx, ty]`) |
 | `gpu-animations.md` | GPU shader animations; `react-native-wgpu` Canvas and device setup; TypeGPU typed pipelines; Reanimated + WebGPU worklet integration; compute pipelines for particle systems, physics, and simulations; `@typegpu/noise` (Perlin noise, PRNG); `@typegpu/sdf` (signed distance shapes); Three.js / React Three Fiber for 3D |

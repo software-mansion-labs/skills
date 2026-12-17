@@ -4,6 +4,18 @@ Canvas-based animations using `@shopify/react-native-skia` with Reanimated. Use 
 
 Skia renders everything to one canvas view, avoiding per-view overhead. All elements share the same draw call pipeline, making it efficient for hundreds of animated shapes, paths, or sprites.
 
+## Contents
+
+- Reanimated Integration
+- Color Interpolation
+- Rendering Modes
+- Atlas: Batched Sprite and Tile Animation
+- Path Animations
+- Gesture Integration
+- SKSL Runtime Shaders
+- Textures
+- Rules
+
 For full API details, webfetch the [official documentation](https://shopify.github.io/react-native-skia).
 
 **Version requirements:** `react-native@>=0.79`, `react@>=19`. For `react-native@<=0.78`, use `@shopify/react-native-skia@1.12.4` or below.

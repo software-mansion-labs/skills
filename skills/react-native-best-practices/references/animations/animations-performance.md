@@ -2,6 +2,18 @@
 
 Reanimated 4 requires the New Architecture (Fabric). All guidance here assumes that.
 
+## Contents
+
+- 120fps Support
+- Feature Flags
+- Simultaneous Animation Limits
+- Prefer Non-Layout Properties
+- Avoid Reading Shared Values on the JS Thread
+- Memoize Callbacks and Gesture Objects
+- Worklet Closure Optimization
+- Debug vs. Release Builds
+- Accessibility
+
 ---
 
 ## 120fps Support
@@ -183,7 +195,7 @@ Modes:
 | `withRepeat` (infinite or even + reversed) | Do not start |
 | `withRepeat` (other) | Run once |
 | `withSequence` | Only start children with `reduceMotion: Never` |
-| Entering / keyframe / layout animations | Jump to endpoint immediately |
+| Entering, `Keyframe` class and layout transition animations | Jump to endpoint immediately |
 | Exiting / shared element transitions | Omitted entirely |
 
 Higher-order animations pass their `reduceMotion` config to children unless a child has its own explicit config.

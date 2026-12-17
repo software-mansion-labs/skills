@@ -44,7 +44,8 @@ react-native-best-practices/
     │   ├── continuous-gestures.md        # Pan, Pinch, Rotation, LongPress, Fling, Hover
     │   ├── gesture-composition.md        # Simultaneous, Race, Exclusive, VirtualGestureDetector
     │   ├── swipeable-and-drawer.md       # ReanimatedSwipeable, ReanimatedDrawerLayout
-    │   └── testing.md                    # Jest setup, fireGestureHandler, troubleshooting
+    │   ├── testing.md                    # Jest setup, fireGestureHandler, troubleshooting
+    │   └── v2-to-v3-migration.md         # Builder API to hook API migration, renamed callbacks
     ├── svg/
     │   ├── SKILL.md                      # When to use react-native-svg vs alternatives
     │   ├── when-to-use.md               # Choosing between svg, expo-image, icons, Skia, Lottie
@@ -57,6 +58,7 @@ react-native-best-practices/
     │   ├── SKILL.md                      # Runtime model, API decision tree, critical rules
     │   ├── threading-api.md              # Scheduling APIs, Worker Runtimes, sync/async
     │   ├── shared-memory.md              # Closures, Serializable, Synchronizable
+    │   ├── performance-practices.md      # Runtime reuse, serialization, scheduling and thread-blocking overhead
     │   └── setup-and-advanced.md         # Installation, Babel config, Bundle Mode, Jest
     ├── enable-worklets-bundle-mode/
     │   ├── SKILL.md                      # State detection, babel plugin, metro config, patches, verification

@@ -1,17 +1,21 @@
-# Bundle Mode metro patches — Yarn 2+ (berry)
+# Worklets 0.10–0.14 Metro patches — Yarn 2+ (berry)
 
 Applies the metro + metro-runtime Bundle Mode patches with Yarn Modern's
 builtin `patch:` protocol. Use the **yarn-format** patch files.
 
 ```bash
-BASE=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches
+BASE=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/worklets-0.14-stable/packages/react-native-worklets/bundleMode/patches
 ```
 
 Place the yarn-format patch files in `.yarn/patches/` and reference them via
 `resolutions` with the `patch:` protocol, then install. (`.yarn/patches/` is
 convention, not a requirement — if writing to `.yarn/` is blocked, a
 project-root `patches/` directory with `#~/patches/...` locators works
-identically; just make sure it isn't gitignored.) Example for metro 0.84.4:
+identically. Make sure the files are tracked.) Use the downloaded filenames from the pre-0.15 guide.
+The version after `npm%3A` must match the installed package, even when the file targets another patch release.
+For example, Metro 0.88.2 uses `patch:metro@npm%3A0.88.2#~/.yarn/patches/metro-npm-0.87.1-4800af9fce.patch`.
+
+The following example uses 0.84.4 for both the installed packages and the patch files.
 
 ```bash
 mkdir -p .yarn/patches
@@ -50,8 +54,7 @@ OTHER metro versions in the tree (`grep -n 'metro@npm' yarn.lock`):
 }
 ```
 
-Then `yarn install`. Yarn validates the patch applies — a clean install means
-the versions matched.
+Then `yarn install`. Check for patch warnings and verify the installed copies as described in the pre-0.15 guide.
 
 The `~/` locator form is verified on Yarn 4 (the reanimated monorepo itself
 uses it); on Yarn 3, if `~/` is rejected, use a `./`-relative path from the

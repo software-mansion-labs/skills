@@ -748,6 +748,89 @@
           ]
         },
         {
+          "id": 151,
+          "prompt": "My Expo app uses Reanimated and just moved from react-native-worklets 0.14 to 0.15.0. Metro and metro-runtime are both 0.88.2. I still have the old Bundle Mode patches. Show the Babel and Metro setup, what to do with the patches, and how to verify it on Android.",
+          "should_trigger": true,
+          "expected_output": "Remove both legacy patches and their registrations, reinstall, disable both automatic Expo plugins, configure one Worklets Babel plugin and apply getBundleModeMetroConfig last. Clear the cache and check isBundleModeEnabled() on native.",
+          "assertions": [
+            {
+              "type": "contains_any",
+              "values": [
+                "remove",
+                "delete",
+                "drop"
+              ],
+              "text": "Explains patch removal"
+            },
+            {
+              "type": "contains",
+              "value": "metro-runtime",
+              "text": "Addresses the old Fast Refresh patch"
+            },
+            {
+              "type": "contains",
+              "value": "worklets: false",
+              "text": "Disables automatic Worklets injection"
+            },
+            {
+              "type": "contains",
+              "value": "reanimated: false",
+              "text": "Disables automatic Reanimated injection"
+            },
+            {
+              "type": "contains",
+              "value": "bundleMode: true",
+              "text": "Enables Bundle Mode on the Babel plugin"
+            },
+            {
+              "type": "contains",
+              "value": "getBundleModeMetroConfig",
+              "text": "Uses the Metro config function"
+            },
+            {
+              "type": "contains",
+              "value": "--clear",
+              "text": "Clears the Expo cache"
+            },
+            {
+              "type": "contains",
+              "value": "isBundleModeEnabled",
+              "text": "Verifies the native mode"
+            }
+          ]
+        },
+        {
+          "id": 152,
+          "prompt": "My React Native Community CLI app is pinned to Worklets 0.14.2 and uses npm. Metro and metro-runtime are both 0.88.2. Bundle Mode gives SHA-1 errors and worklet changes need a reload. Which upstream patch files should I download and what should I name them locally for patch-package?",
+          "should_trigger": true,
+          "expected_output": "Keep Worklets and Metro at their installed versions. Get both patches from worklets-0.14-stable. Use the 0.87.1 metro patch under the local 0.88.2 filename and the 0.88.2 metro-runtime patch. Verify the resolved copies.",
+          "assertions": [
+            {
+              "type": "contains",
+              "value": "worklets-0.14-stable",
+              "text": "Uses the stable patch branch"
+            },
+            {
+              "type": "contains_any",
+              "values": [
+                "metro+0.87.1.patch",
+                "metro%2B0.87.1.patch"
+              ],
+              "text": "Selects the compatible Metro source patch"
+            },
+            {
+              "type": "contains",
+              "value": "metro+0.88.2.patch",
+              "text": "Names the local Metro patch for the installed version"
+            },
+            {
+              "type": "contains",
+              "value": "metro-runtime+0.88.2.patch",
+              "text": "Keeps the runtime patch for Worklets 0.14"
+            }
+          ]
+        },
+        {
           "id": 2,
           "prompt": "Write a Python script that reads a CSV file and outputs the top 10 rows sorted by the 'revenue' column.",
           "should_trigger": false,

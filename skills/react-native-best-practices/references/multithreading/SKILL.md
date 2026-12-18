@@ -79,4 +79,4 @@ Load at most one reference file per question.
 
 When several rows match, load `performance-practices.md` if the request explicitly asks to optimize, reduce overhead, or perform a performance review. Otherwise load the API or data-semantics reference.
 
-For enabling Bundle Mode in an app (babel option, metro config, mandatory metro/metro-runtime patches, "Failed to get the SHA-1" errors), use the dedicated sub-skill instead: `../enable-worklets-bundle-mode/SKILL.md`.
+To enable or troubleshoot Bundle Mode, follow `../enable-worklets-bundle-mode/SKILL.md`. It selects the virtual module setup for Worklets 0.15 or the file-based setup for Worklets 0.10–0.14.

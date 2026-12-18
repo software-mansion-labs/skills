@@ -111,7 +111,7 @@ plugins: [['react-native-worklets/plugin', workletsPluginOptions]];
 | Option | Default | Purpose |
 |--------|---------|---------|
 | `bundleMode` | `false` | Enable Bundle Mode (full bundle on all runtimes) |
-| `strictGlobal` | `false` in Legacy Eval Mode and pre-0.15 Babel, `true` in the 0.15 Bundle Mode docs | Resolve globals on the Worklet Runtime. Check the installed plugin on early 0.15 nightlies. |
+| `strictGlobal` | `false` in Legacy Eval Mode and pre-0.15 Babel, `true` in Bundle Mode on 0.15 | Resolve globals on the Worklet Runtime. Check the installed plugin on early 0.15 nightlies. |
 | `globals` | `[]` | Identifiers excluded from closure capture when `strictGlobal` is off |
 | `importForwarding.moduleNames` | `[]` | Module names whose imports are forwarded into worklets (Bundle Mode) |
 | `importForwarding.relativePaths` | `[]` | Module paths whose relative imports are forwarded into worklets (Bundle Mode) |

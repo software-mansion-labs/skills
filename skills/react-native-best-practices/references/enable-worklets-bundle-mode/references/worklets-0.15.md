@@ -18,8 +18,8 @@ Bundle Mode, including for Fast Refresh or development bytecode.
 3. For **Fast Refresh**, check that the resolved `metro-runtime` provides `HMRClient.addModuleUpdateListener`.
    Metro 0.87.4 and 0.88.2 or newer support it. With 0.88.0 or 0.88.1, update `metro` and `metro-runtime` together to a
    compatible 0.88.2 or later. If blocked, reload after editing worklets. This limitation affects Fast Refresh only.
-4. Use the shared plugin setup. Babel needs only `bundleMode: true`. The [0.15 plugin options](https://github.com/software-mansion/react-native-reanimated/blob/7ca203148d7e8d0a4d2106018d9c817a0c81e1ac/docs/docs-worklets/docs/worklets-plugin/options.mdx#L289-L296)
-   describe `strictGlobal` as enabled by default in Bundle Mode. Some nightlies still capture globals unless you set
+4. Use the shared plugin setup. Babel needs only `bundleMode: true`. In Worklets 0.15, [`strictGlobal` defaults to `true` in Bundle Mode](https://github.com/software-mansion/react-native-reanimated/blob/93ba8fda3a9c0cec29ec79bc845879f0f5a02878/packages/react-native-worklets/plugin/src/utils.ts#L31-L33).
+   Some nightlies still capture globals unless you set
    `strictGlobal: true` explicitly. Preserve deliberate overrides. If an early nightly still emits files under
    `.worklets`, check its build and matching docs before migrating it.
 

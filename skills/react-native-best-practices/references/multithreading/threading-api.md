@@ -189,7 +189,7 @@ const runtime = createWorkletRuntime({
 
 ### What's available on Worker Runtimes
 
-Out of the box, Worker Runtimes have `performance.now`, `console.*`, and (when `enableEventLoop` is true) timer APIs. Other APIs (networking, storage, etc.) are unavailable unless injected via the `initializer` worklet or captured via closure. Bundle Mode lifts this restriction by giving worklets access to the full JavaScript bundle.
+Out of the box, Worker Runtimes have `performance.now`, `console.*`, and (when `enableEventLoop` is true) timer APIs. Bundle Mode lets worklets load JavaScript modules. Since Worklets 0.13, Bundle Mode enables networking by default on workers with an event loop. Libraries that load React Native must still run on the RN Runtime.
 
 ---
 

@@ -102,8 +102,6 @@ Configure by passing an options object to the Babel plugin:
 /** @type {import('react-native-worklets/plugin').PluginOptions} */
 const workletsPluginOptions = {
   bundleMode: true,
-  strictGlobal: true,
-  globals: ['myGlobalVar'],
 };
 
 // babel.config.js
@@ -113,8 +111,8 @@ plugins: [['react-native-worklets/plugin', workletsPluginOptions]];
 | Option | Default | Purpose |
 |--------|---------|---------|
 | `bundleMode` | `false` | Enable Bundle Mode (full bundle on all runtimes) |
-| `strictGlobal` | `false` | Stricter access to global variables inside worklets. Recommended. |
-| `globals` | `[]` | Identifiers that should not be copied to worklet runtimes |
+| `strictGlobal` | `false` in Legacy Eval Mode and pre-0.15 Babel, `true` in Bundle Mode on 0.15 | Resolve globals on the Worklet Runtime. Check the installed plugin on early 0.15 nightlies. |
+| `globals` | `[]` | Identifiers excluded from closure capture when `strictGlobal` is off |
 | `importForwarding.moduleNames` | `[]` | Module names whose imports are forwarded into worklets (Bundle Mode) |
 | `importForwarding.relativePaths` | `[]` | Module paths whose relative imports are forwarded into worklets (Bundle Mode) |
 | `disableWorkletClasses` | `false` | Disable Worklet Classes (needed for Custom Serializables with `new`) |
@@ -139,11 +137,7 @@ plugins: [['react-native-worklets/plugin', workletsPluginOptions]];
 
 ## Bundle Mode
 
-Bundle Mode gives worklets access to the full JavaScript bundle, allowing imports inside worklets and third-party libraries to run on Worklet Runtimes without patching. Stable since react-native-worklets 0.10.0.
-
-### Setup
-
-Enablement (babel plugin options, Expo/RN CLI metro config helpers, the mandatory metro + metro-runtime patches, verification) is covered end-to-end by the dedicated sub-skill: `../enable-worklets-bundle-mode/SKILL.md`. Follow it instead of setting up manually.
+Bundle Mode gives worklets access to the full JavaScript bundle. Follow `../enable-worklets-bundle-mode/SKILL.md` for setup and verification. Worklets 0.15 uses virtual modules with no Metro patches. Versions 0.10–0.14 generate files and use patches for seamless bundling and Fast Refresh.
 
 ### Imports inside worklets (Import Forwarding)
 
@@ -156,22 +150,19 @@ Runtimes don't share state, so a module-level import used inside a worklet is am
 ```js
 const workletsPluginOptions = {
   bundleMode: true,
-  strictGlobal: true,
   importForwarding: { moduleNames: ['my-library'] },
 };
 ```
 
-`importForwarding.relativePaths` does the same for relative imports from your own code. The docs describe the `importForwarding` API as temporary, to be replaced with a more robust solution. Docs: https://docs.swmansion.com/react-native-worklets/docs/bundleMode/importForwarding
+`importForwarding.relativePaths` forwards relative imports based on the path of the importing file. Use a unique path such as `@my-scope/my-library/src`. A generic entry like `src` can match dependencies too.
 
 ### Using third-party libraries in worklets
 
-Libraries must be allow-listed via `importForwarding.moduleNames` (the earlier `workletizableModules` option no longer exists in the plugin options).
-
-Libraries that import React Native internals cannot run on Worklet Runtimes (they would load a second RN instance).
+List each exact import specifier in `importForwarding.moduleNames`, including subpaths such as `my-library/math`. Named and default imports are forwarded. Namespace imports stay in the closure. Libraries that load React Native must run on the RN Runtime. Use `scheduleOnRN` to call them from a worklet.
 
 ### Networking in worklets
 
-Worklet Runtimes offer a simplified `fetch` implementation. Enable it with the `FETCH_PREVIEW_ENABLED` static feature flag; it only takes effect in Bundle Mode and requires the Bundle Mode metro patches.
+Since Worklets 0.13, Bundle Mode enables networking by default on the UI Runtime and on workers with an event loop. To opt a worker out, pass `enableNetworking: false` to `createWorkletRuntime`. Only versions 0.10–0.12 need `FETCH_PREVIEW_ENABLED` for `fetch`.
 
 ---
 
@@ -183,7 +174,7 @@ Static feature flags go in `package.json` under `worklets.staticFeatureFlags`. C
 {
   "worklets": {
     "staticFeatureFlags": {
-      "FETCH_PREVIEW_ENABLED": true
+      "ENABLE_CROSS_RUNTIME_STACK_TRACES": false
     }
   }
 }
@@ -192,7 +183,7 @@ Static feature flags go in `package.json` under `worklets.staticFeatureFlags`. C
 | Flag | Default | Purpose |
 |------|---------|---------|
 | `IOS_DYNAMIC_FRAMERATE_ENABLED` | `true` | Auto-adjust frame rate for expensive animations (falls back from 120fps to 60fps) |
-| `FETCH_PREVIEW_ENABLED` | `false` | Enable `fetch` on Worklet Runtimes (only takes effect in Bundle Mode) |
+| `FETCH_PREVIEW_ENABLED` (0.10–0.12 only) | `false` | Enable `fetch` in Bundle Mode |
 | `ENABLE_CROSS_RUNTIME_STACK_TRACES` | `true` | Stitch stack traces across runtimes in dev builds; can hurt performance in scheduling-heavy code paths |
 
 Static flags are unavailable in Expo Go and in RNRepo prebuilt configurations. Use Expo Prebuild or force source builds instead.

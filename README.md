@@ -55,7 +55,7 @@ Production patterns for React Native apps on the New Architecture, covering:
 | **On-device AI**   | LLMs, computer vision, OCR, audio processing, embeddings with React Native ExecuTorch                                                                                                                |
 | **Rich Text**      | Rich text editing with react-native-enriched and Markdown rendering with react-native-enriched-markdown: formatting toolbar, mentions, links, GFM tables, task lists, LaTeX math                     |
 | **Multithreading** | Worker Runtimes, scheduling APIs, shared memory with React Native Worklets                                                                                                                           |
-| **Worklets Bundle Mode** | Enabling react-native-worklets Bundle Mode: imports inside worklets, third-party libraries on worklet runtimes, mandatory metro/metro-runtime patches, Fast Refresh for worklet code            |
+| **Worklets Bundle Mode** | Expo and React Native CLI setup, third-party imports and Fast Refresh with virtual modules in Worklets 0.15 or Metro patches in Worklets 0.10–0.14                                             |
 | **Audio**          | Playback, recording, visualization, session management with React Native Audio API                                                                                                                   |
 | **JSI**            | C++ JavaScript Interface: `HostObject`, `HostFunction`, `NativeState`, zero-copy `ArrayBuffer`, threading safety, `CallInvoker`, TurboModules vs Nitro Modules, C++ memory patterns, crash debugging |
 
@@ -252,7 +252,9 @@ skills/
 │   │   │   │   ├── patching-patch-package.md
 │   │   │   │   ├── patching-pnpm.md
 │   │   │   │   ├── patching-yarn-berry.md
-│   │   │   │   └── uniwind-remap-workaround.md
+│   │   │   │   ├── pre-0.15.md
+│   │   │   │   ├── uniwind-remap-workaround.md
+│   │   │   │   └── worklets-0.15.md
 │   │   │   └── SKILL.md
 │   │   ├── gestures/
 │   │   │   ├── continuous-gestures.md

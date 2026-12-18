@@ -11,6 +11,8 @@ license: MIT
 > **Read `../platform/SKILL.md` first.** It defines what rooms, peers, tokens, and the sandbox-vs-prod model are. This skill assumes those.
 >
 > **For React Native, use `../react-native-client/SKILL.md` instead** — it re-exports this hook surface and adds mobile-only concerns.
+>
+> A native Kotlin app uses `../android-client/SKILL.md`. A native Swift app uses `../ios-client/SKILL.md`.
 
 ## Minimal setup
 

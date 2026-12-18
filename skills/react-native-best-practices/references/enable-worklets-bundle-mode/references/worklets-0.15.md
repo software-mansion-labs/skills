@@ -1,6 +1,6 @@
 # Worklets 0.15 with Metro virtual modules
 
-Follow the [0.15 setup](https://docs.swmansion.com/react-native-worklets/docs/unreleased/bundleMode/setup/).
+Follow the [0.15 setup](https://github.com/software-mansion/react-native-reanimated/blob/878760becec5ae741df323fa35b2a756f10912c2/docs/docs-worklets/docs/bundleMode/setup.mdx).
 Babel and Oxc emit `metro:inline` dependencies. Metro turns them into virtual modules. **Apply no patches** to enable
 Bundle Mode, including for Fast Refresh or development bytecode.
 

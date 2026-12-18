@@ -162,7 +162,7 @@ List each exact import specifier in `importForwarding.moduleNames`, including su
 
 ### Networking in worklets
 
-In Bundle Mode, Worklets 0.13 and later provide networking without a feature flag. On 0.15 the UI Runtime and workers with an event loop have networking by default. To opt a worker out, pass `enableNetworking: false` to `createWorkletRuntime`. Only versions 0.10–0.12 need `FETCH_PREVIEW_ENABLED` for `fetch`.
+Since Worklets 0.13, Bundle Mode enables networking by default on the UI Runtime and on workers with an event loop. To opt a worker out, pass `enableNetworking: false` to `createWorkletRuntime`. Only versions 0.10–0.12 need `FETCH_PREVIEW_ENABLED` for `fetch`.
 
 ---
 

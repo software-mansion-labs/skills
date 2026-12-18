@@ -59,10 +59,10 @@ react-native-best-practices/
     │   ├── shared-memory.md              # Closures, Serializable, Synchronizable
     │   └── setup-and-advanced.md         # Installation, Babel config, Bundle Mode, Jest
     ├── enable-worklets-bundle-mode/
-    │   ├── SKILL.md                      # Version selection, plugin setup and native verification
+    │   ├── SKILL.md                      # Choose a guide by installed Worklets version
     │   └── references/
-    │       ├── worklets-0.15.md          # Virtual modules, upgrades and troubleshooting
-    │       ├── pre-0.15.md               # File-based setup and patch selection for 0.10–0.14
+    │       ├── worklets-0.15.md          # 0.15 setup, migration and verification with virtual modules
+    │       ├── pre-0.15.md               # 0.10–0.14 setup, patch selection and verification
     │       ├── patching-yarn-berry.md    # Metro patches via Yarn 2+ builtin patch: protocol
     │       ├── patching-patch-package.md # Metro patches via patch-package (npm / Yarn 1 classic)
     │       ├── patching-bun.md           # Metro patches via bun's native patching

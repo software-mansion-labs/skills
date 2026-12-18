@@ -4,6 +4,24 @@ Follow the [0.15 setup](https://github.com/software-mansion/react-native-reanima
 Babel and Oxc emit `metro:inline` dependencies. Metro turns them into virtual modules. **Apply no patches** to enable
 Bundle Mode, including for Fast Refresh or development bytecode.
 
+## Check the app
+
+Start in the workspace that builds the native bundle. Identify Expo or Community CLI from the start script and Metro
+defaults. Look upward for `yarn.lock`, `package-lock.json`, `pnpm-lock.yaml`, `bun.lock` or `bun.lockb`. Use the project's
+package manager and check `packageManager` or `.yarnrc.yml` for the Yarn major.
+
+```sh
+node -p "require('react-native-worklets/package.json').version"
+node -p "require('react-native/package.json').version"
+```
+
+Keep the installed Worklets, React Native and Reanimated versions. Inspect the effective Babel and Metro configs before
+editing. Preserve unrelated options, resolvers and serializers. If the checks below already pass, skip edits. For a
+reported error, reproduce it and change only the settings involved.
+
+If an early 0.15 nightly still generates files under `.worklets`, check its build and matching docs before removing
+any patches. This guide applies to builds that use virtual modules.
+
 ## Check dependencies and migrate
 
 1. Inspect the installed Worklets peer dependencies and the Metro packages resolved by the app's CLI. Worklets 0.15
@@ -12,16 +30,75 @@ Bundle Mode, including for Fast Refresh or development bytecode.
    If a dependency still loads an older Metro, upgrade that dependency within the app's supported range or remove the
    stale override. Stop and report an incompatible toolchain if this would require changing React Native.
 2. On upgrades, remove the old Bundle Mode changes to `metro` (file indexing) and `metro-runtime` (update forwarding).
-   Check workspace-root Yarn `patch:` resolutions, pnpm or Bun `patchedDependencies`, and `patch-package` files including
+   Check workspace-root Yarn `patch:` entries in `resolutions`, pnpm or Bun `patchedDependencies`, and `patch-package` files including
    nested copies. Remove only the relevant registrations and patches. Retain unrelated hunks, scripts and patches needed by
    other workspaces. Reinstall with the project's package manager and check the lockfile and installed copies.
 3. For **Fast Refresh**, check that the resolved `metro-runtime` provides `HMRClient.addModuleUpdateListener`.
    Metro 0.87.4 and 0.88.2 or newer support it. With 0.88.0 or 0.88.1, update `metro` and `metro-runtime` together to a
    compatible 0.88.2 or later. If blocked, reload after editing worklets. This limitation affects Fast Refresh only.
-4. Use the shared plugin setup. Babel needs only `bundleMode: true`. In Worklets 0.15, [`strictGlobal` defaults to `true` in Bundle Mode](https://github.com/software-mansion/react-native-reanimated/blob/93ba8fda3a9c0cec29ec79bc845879f0f5a02878/packages/react-native-worklets/plugin/src/utils.ts#L31-L33).
-   Some nightlies still capture globals unless you set
-   `strictGlobal: true` explicitly. Preserve deliberate overrides. If an early nightly still emits files under
-   `.worklets`, check its build and matching docs before migrating it.
+
+## Configure one Worklet Syntax plugin
+
+Inspect the effective `babel.config.js`, including presets. Keep the existing function or object shape and unrelated options.
+Use the Babel plugin by default. Update an existing entry in place, keeping it last in `plugins`. `react-native-reanimated/plugin`
+re-exports the Worklets plugin in Reanimated 4, so consolidate the two into a single Worklets entry.
+
+Babel needs only `bundleMode: true`. In Worklets 0.15, [`strictGlobal` defaults to `true` in Bundle Mode](https://github.com/software-mansion/react-native-reanimated/blob/93ba8fda3a9c0cec29ec79bc845879f0f5a02878/packages/react-native-worklets/plugin/src/utils.ts#L31-L33).
+Some nightlies still capture globals unless you set `strictGlobal: true` explicitly. Preserve deliberate overrides.
+
+### Expo
+
+Generate missing configs with `npx expo customize babel.config.js` and `npx expo customize metro.config.js`.
+If `babel-preset-expo` can't be resolved, use `npx expo install babel-preset-expo` (or `pnpm add -D babel-preset-expo`
+if Expo's pnpm command fails). Merge **both** opt-outs into the preset. With only `worklets: false`, Expo can still
+load the plugin via Reanimated.
+
+```js
+/** @type {import('react-native-worklets/plugin').PluginOptions} */
+const workletsPluginOptions = {
+  bundleMode: true,
+};
+
+module.exports = function (api) {
+  api.cache(true);
+  return {
+    presets: [['babel-preset-expo', { worklets: false, reanimated: false }]],
+    plugins: [['react-native-worklets/plugin', workletsPluginOptions]],
+  };
+};
+```
+
+### React Native Community CLI
+
+Keep the existing presets. Put the plugin name and its typed options together in one two-element array.
+
+```js
+/** @type {import('react-native-worklets/plugin').PluginOptions} */
+const workletsPluginOptions = {
+  bundleMode: true,
+};
+
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: [['react-native-worklets/plugin', workletsPluginOptions]],
+};
+```
+
+### Oxc
+
+If the project already uses Oxc or the user requests it, replace the Babel entry in either example with
+`plugins: ['react-native-worklets/plugin-oxc/babel']`. Preserve unrelated plugins and both Expo preset opt-outs.
+Oxc always enables Bundle Mode and `strictGlobal`.
+It needs no options for setup. Preserve existing Oxc options, using `import('react-native-worklets/plugin-oxc').PluginOptions`
+when supplying them.
+
+### If the user wants a library inside a worklet
+
+Merge the exact package specifiers into the chosen plugin's options, for example
+`importForwarding: { moduleNames: ['my-library', 'my-library/math'] }`. Use named or default imports. Namespace imports
+stay in the closure. Each runtime has its own module state. Keep libraries that load React Native on the RN Runtime and
+call them with `scheduleOnRN`. For relative imports, scope `importForwarding.relativePaths` to the importing package or a
+unique subdirectory. A broad entry like `src` can match dependencies too.
 
 ## Apply the Metro helper last
 
@@ -56,12 +133,26 @@ Keep the existing project settings in `config`. Never overwrite `serializer.crea
 If `serializer.processModuleFilter` filters out virtual modules, preserve them with
 `module.path.startsWith('virtual:') || myFilter(module)`.
 
-## Verify and diagnose
+## Verify the config and transform
 
 Check the effective Metro config for `resolver.unstable_allowVirtualModules === true`, the Worklets polyfill in
 `serializer.polyfillModuleNames` and the Worklets module ID factory. For a native Babel transform of a file containing a
 `'worklet'` function, look for `metro:inline;base64,` **before Metro resolves dependencies**. Do not expect this string
-in the final bundle or look for generated `.worklets` files. Return to the skill's native checks.
+in the final bundle or look for generated `.worklets` files.
+
+## Verify on native
+
+1. Confirm installation succeeded and the Metro checks above pass. Clear the transform cache after config changes.
+   Use `npx expo start --clear` or `npx react-native start --reset-cache` with the project's package runner.
+2. Run the app on iOS or Android. Check [`isBundleModeEnabled()`](https://docs.swmansion.com/react-native-worklets/docs/utility/isBundleModeEnabled/)
+   from `react-native-worklets` on the RN Runtime. Expect `true`. Web returns `false`. Verify the native result even if
+   Expo prints a Bundle Mode banner.
+3. Exercise an actual worklet, including the requested import if applicable. Edit its result and check that Fast Refresh
+   propagates the change. Remove any temporary probes.
+4. If native execution is unavailable, report the static results and what remains unverified. Distinguish a
+   successful transform from runtime and Fast Refresh verification.
+
+## Troubleshoot Bundle Mode
 
 | Symptom | Check |
 | --- | --- |

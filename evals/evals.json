@@ -749,9 +749,9 @@
         },
         {
           "id": 151,
-          "prompt": "My Expo app uses Reanimated and just moved from react-native-worklets 0.14 to 0.15.0. Metro and metro-runtime are both 0.88.2. I still have the old Bundle Mode patches. Show the Babel and Metro setup, what to do with the patches, and how to verify it on Android.",
+          "prompt": "My Expo app uses Reanimated and Yarn 4. I upgraded react-native-worklets from 0.14 to 0.15.0. Metro and metro-runtime are both 0.88.2. What replaces the old Bundle Mode patches and how do I clean them up? Show the Babel and Metro setup and how to verify it on Android.",
           "should_trigger": true,
-          "expected_output": "Remove both legacy patches and their registrations, reinstall, disable both automatic Expo plugins, configure one Worklets Babel plugin and apply getBundleModeMetroConfig last. Clear the cache and check isBundleModeEnabled() on native.",
+          "expected_output": "Explain Metro virtual modules. Remove both legacy patches and their Yarn resolutions, reinstall, disable both automatic Expo plugins, configure one Worklets Babel plugin and apply getBundleModeMetroConfig last. Clear the cache and check isBundleModeEnabled() on native.",
           "assertions": [
             {
               "type": "contains_any",
@@ -766,6 +766,29 @@
               "type": "contains",
               "value": "metro-runtime",
               "text": "Addresses the old Fast Refresh patch"
+            },
+            {
+              "type": "contains",
+              "value": "resolutions",
+              "text": "Identifies Yarn's patch registrations"
+            },
+            {
+              "type": "contains_any",
+              "values": [
+                "reinstall",
+                "yarn install"
+              ],
+              "text": "Reinstalls after removing the old patches"
+            },
+            {
+              "type": "contains_any",
+              "values": [
+                "virtual module",
+                "virtual-module",
+                "metro:inline",
+                "unstable_allowVirtualModules"
+              ],
+              "text": "Explains how Metro handles worklets in 0.15"
             },
             {
               "type": "contains",

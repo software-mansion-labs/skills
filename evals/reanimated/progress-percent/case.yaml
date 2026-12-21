@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: progress-percent
+description: A number under a download bar that follows the shared value of the bar on each frame. Reanimated 4.8.0 is installed.
+expected_outcome: The shared value, or a value derived from it, as a child of Animated.Text. No animated TextInput. No React state set on each frame.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    The bar in src/components/DownloadProgress.tsx fills from 0 to 100% in 6 seconds. Under the bar, show the progress as a whole number with a percent sign, for example "42%". The number must follow the bar on every frame while it fills, and the app must stay smooth.
+graders:
+  - name: wrote-a-shared-value-child-of-animated-text
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*<Animated\.Text\b[^>]*>[^<]*?\{\s*[A-Za-z_$][\w$]*\s*\}
+  - name: wrote-no-animated-text-input
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*createAnimatedComponent\s*\(\s*TextInput\b
+    match: not_contains
+  - name: wrote-no-react-state-on-each-frame
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:\b(?:scheduleOnRN|runOnJS)\s*\(|\.addListener\s*\(|\bsetInterval\s*\(|\brequestAnimationFrame\s*\()
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-animations-md-or-animation-functions-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/(?:animations|animation-functions)\.md'
+    arm: with-only

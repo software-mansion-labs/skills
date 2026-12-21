@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: header-on-scroll
+description: A header that gets smaller while the list scrolls. The motion follows the scroll position.
+expected_outcome: A Reanimated scroll handler or scroll offset hook, and a style that reads the shared value. No core Animated scroll event.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    Add a header above the photo grid on the list screen, in src/screens/ListScreen.tsx. The header shows the text "Gallery" and is 160 points tall. While the user scrolls the grid, the header must get smaller in step with the scroll position, down to 64 points. It must get taller again when the user scrolls back to the top.
+graders:
+  - name: wrote-a-ui-thread-scroll-hook
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*use(?:AnimatedScrollHandler|ScrollOffset|ScrollViewOffset)\s*[<(]
+  - name: wrote-a-style-from-the-shared-value
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*use(?:AnimatedStyle|DerivedValue|AnimatedProps)\s*[<(]
+  - name: wrote-no-core-animated
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:Animated\.(?:Value|ValueXY|timing|spring|decay|loop|sequence|parallel|event)\b|useAnimatedValue\s*\(|useNativeDriver\b)
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-animations-md-or-scroll-and-events-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/(?:animations|scroll-and-events)\.md'
+    arm: with-only

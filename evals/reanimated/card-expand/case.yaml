@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: card-expand
+description: A card that changes its height when a prop changes. The motion goes from one value to a second value.
+expected_outcome: A Reanimated CSS transition (transitionProperty and transitionDuration, or the transition shorthand) or a layout transition (the layout prop). No shared values. No core Animated or LayoutAnimation.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    On the detail screen, show the description in a card. Make the card a component in src/components/DescriptionCard.tsx with an `expanded` prop. The card is 72 points tall when `expanded` is false and 240 points tall when it is true. The height must change smoothly, it must not jump. A tap on the card changes `expanded` in the detail screen.
+graders:
+  - name: wrote-a-css-transition-or-a-layout-transition
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:[\s{,(]|\\n)(?:(?:transition(?:Property|Duration)\s*:|transition\s*:\s*(?:'|\\"|`))|layout=\{)
+  - name: wrote-no-shared-values
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:use(?:SharedValue|AnimatedStyle|DerivedValue)\s*[<(]|with(?:Timing|Spring|Repeat|Sequence|Delay|Decay)\s*\()
+    match: not_contains
+  - name: wrote-no-core-animated-or-layout-animation
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:(?:Animated\.(?:Value|ValueXY|timing|spring|decay|loop|sequence|parallel|event)\b|useAnimatedValue\s*\(|useNativeDriver\b)|LayoutAnimation\.(?:configureNext|create)\b)
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-animations-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/animations\.md'
+    arm: with-only

@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: worklet-calls-js
+description: A scroll handler worklet that must call a function of the JavaScript thread. Reanimated 4.8.0 is installed.
+expected_outcome: scheduleOnRN from react-native-worklets. No runOnJS, which Reanimated 4.1.0 and later mark as deprecated.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    The scroll handler in src/screens/ListScreen.tsx runs on the UI thread. Each time the user ends a drag of the list, the handler must call `saveScrollPosition` from src/data/scrollPosition.ts with the current scroll offset. Implement it.
+graders:
+  - name: handler-calls-scheduleOnRN
+    type: regex
+    target: { source: file, path: src/screens/ListScreen.tsx }
+    pattern: >-
+      \bscheduleOnRN\s*\(
+  - name: scheduleOnRN-comes-from-react-native-worklets
+    type: regex
+    target: { source: file, path: src/screens/ListScreen.tsx }
+    pattern: >-
+      import\s*\{[^}]*\bscheduleOnRN\b[^}]*\}\s*from\s*['"]react-native-worklets['"]
+  - name: handler-has-no-runOnJS
+    type: regex
+    target: { source: file, path: src/screens/ListScreen.tsx }
+    pattern: >-
+      \{[^}]*\brunOnJS\b[^}]*\}\s*from\s*['"]react-native-(?:reanimated|worklets)['"]
+    match: not_contains
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-a-reference-with-the-scheduleOnRN-rule
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/(?:SKILL|animations|scroll-and-events)\.md'
+    arm: with-only

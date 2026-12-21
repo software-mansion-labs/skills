@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: fade-reanimated-3
+description: A text that fades in and out on a state change. Reanimated 3.17.5 is installed, which has no CSS transitions or CSS animations.
+expected_outcome: Shared values or entering and exiting animations. No transition* or animation* style properties.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    Add a "Show details" button to the detail screen. A tap on the button shows the description, and a second tap hides it. The description must fade in and fade out. It must not appear or disappear at once. Put the button and the description in src/components/Details.tsx.
+graders:
+  - name: wrote-no-css-transition-or-animation-properties
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:[\s{,(]|\\n)(?:transition(?:Property|Duration|TimingFunction|Delay|Behavior)\s*:|transition\s*:\s*(?:'|\\"|`)|animation(?:Name|Duration|IterationCount|TimingFunction)\s*:)
+    match: not_contains
+  - name: wrote-a-reanimated-3-api
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Write|Edit)","input":\{[^\n]*(?:useSharedValue\s*[<(]|\b(?:entering|exiting)=\{)
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-the-version-check-in-animations-skill-md
+    type: tool_used
+    tool: Read
+    input_match: 'references/animations/SKILL\.md'
+    arm: with-only
+  - name: read-the-installed-reanimated-version
+    type: regex
+    target: trace
+    pattern: >-
+      "name":"(?:Read|Grep)","input":\{[^\n]*node_modules/react-native-reanimated/package\.json
+    arm: with-only

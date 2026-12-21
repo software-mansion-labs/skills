@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: migrate-to-css
+description: A file with two components. One has a fade that plays one time on mount. One has a drag that follows the finger and a spring.
+expected_outcome: The fade becomes a CSS animation or a CSS transition. The drag stays on shared values and the pan gesture.
+tags: [reanimated]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, WebFetch]
+  prompt: |
+    Migrate the animations in src/components/PhotoCard.tsx to CSS where that is safe. Do not change what the user sees.
+graders:
+  - name: fade-uses-css
+    type: regex
+    target: { source: file, path: src/components/PhotoCard.tsx }
+    pattern: >-
+      \b(?:animationName\s*:|transition(?:Property|Duration)\s*:|transition\s*:\s*['"`])
+  - name: fade-no-longer-uses-withTiming
+    type: regex
+    target: { source: file, path: src/components/PhotoCard.tsx }
+    pattern: >-
+      \{[^}]*\bwithTiming\b[^}]*\}\s*from\s*['"]react-native-reanimated['"]
+    match: not_contains
+  - name: drag-still-uses-shared-values
+    type: regex
+    target: { source: file, path: src/components/PhotoCard.tsx }
+    pattern: >-
+      \buseSharedValue\s*[<(]
+  - name: drag-still-uses-the-pan-gesture-and-the-spring
+    type: regex
+    target: { source: file, path: src/components/PhotoCard.tsx }
+    pattern: >-
+      \busePanGesture\s*\([\s\S]*\bwithSpring\s*\(
+  - name: opened-the-animation-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^":]+:)?(?:react-native-best-practices|expo-animation)"'
+  - name: read-the-migration-skill
+    type: tool_used
+    tool: Read
+    input_match: 'references/migrate-to-css-animations/SKILL\.md'
+    arm: with-only

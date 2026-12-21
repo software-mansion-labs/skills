@@ -2,12 +2,13 @@
 
 Production-quality animation patterns for React Native apps using Reanimated 4 on the New Architecture.
 
-For animation function APIs and core hooks, see **`animation-functions.md`**.
-For entering/exiting and layout transition animations, see **`layout-animations.md`**.
-For scroll-driven animations and event-based patterns, see **`scroll-and-events.md`**.
-For canvas animations with Skia (high element counts, sprites, path morphing), see **`canvas-animations.md`**.
-For GPU shader animations (particles, noise, SDF, physics, 3D), see **`gpu-animations.md`**.
-For performance tuning and feature flags, see **`animations-performance.md`**.
+## Contents
+
+- Choosing: Decision Tree; CSS feature availability
+- CSS: Shared rules for CSS transitions and animations (Callbacks, Reduced motion); CSS Transitions (Simple gesture feedback, Discrete properties, Rules); CSS Animations (Mount animations, Multiple animations, Defining keyframes, Rules); CSS: symptoms and fixes
+- Shared values and any approach: Shared Value Animations; Animating Text; Infinite Animations; Prefer Non-Layout Properties; Supported Style Properties; Threading: scheduleOnRN instead of runOnJS
+
+Other files: **`animation-functions.md`** (animation function APIs and core hooks), **`layout-animations.md`** (entering/exiting and layout transition animations), **`scroll-and-events.md`** (scroll-driven animations and event-based patterns), **`canvas-animations.md`** (canvas animations with Skia: high element counts, sprites, path morphing), **`gpu-animations.md`** (GPU shader animations: particles, noise, SDF, physics, 3D), **`animations-performance.md`** (performance tuning and feature flags).
 
 ---
 
@@ -50,6 +51,8 @@ Check the installed version first (see `SKILL.md`). Everything below works from 
 | CSS on `react-native-svg` components, web | 4.5.0 |
 | Pseudo-selectors (`:hover`, `:active`, `:active-deepest`, `:focus`, `:focus-within`) | 4.5.0 |
 | CSS animation and transition callbacks (`onCSSAnimation*`, `onCSSTransition*`) | 4.6.0 |
+| `backgroundImage` gradients (linear and radial) in CSS transitions and CSS animations; on web the gradient switches at the midpoint instead of animating | 4.8.0 |
+| Keyword properties `borderCurve` (iOS), `objectFit` (iOS and Android), `verticalAlign` (Android; web has it from 4.0.0) and `writingDirection` (iOS) | 4.8.0 |
 
 ---
 
@@ -114,7 +117,7 @@ Use `1` (1ms), never `0`, when the transition must not be dropped, for example t
 
 ## CSS Transitions
 
-Use when a style property should animate whenever a state-driven value changes. For the full property list and timing functions, webfetch the [CSS Transitions docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-transitions).
+Use when a style property should animate whenever a state-driven value changes. For the full property list and timing functions, first read the types in `node_modules/react-native-reanimated/lib/typescript`, which match the installed version; webfetch the [CSS Transitions docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-transitions) second, as they describe the newest version only.
 
 ```tsx
 <Animated.View
@@ -219,8 +222,6 @@ function PressableCard({ children, onPress }: { children: React.ReactNode; onPre
 }
 ```
 
-Reserve shared value animations for continuous gesture tracking (pan, pinch, scroll-driven) where the animation must follow finger position on every frame without a JS thread round-trip.
-
 ### Discrete properties
 
 Properties like `flexDirection`, `justifyContent`, and `alignItems` cannot be smoothly animated. In a transition they change instantly by default. To make them flip at the transition midpoint instead, set:
@@ -234,7 +235,7 @@ In a CSS animation they always flip halfway between the two keyframes. The `disp
 ### Rules
 
 - `transitionProperty` defaults to `'all'` when omitted, which transitions every property that changes. List the properties explicitly when only some of them should animate.
-- Always set `transitionDuration`. The default is `0`, which discards the motion. The default timing function is `'ease'`.
+- Always set `transitionDuration`. The default is `0`, which discards the motion. The default timing function is `'ease'`, for CSS animations too. On 4.0.0 to 4.3.x the native `'ease'` is `cubicBezier(0.25, 0.1, 0.25, 0.1)`, a wrong curve (up to 0.40 off the real one; correct from 4.4.0). On those versions always write the timing function, and write the CSS default look as `cubicBezier(0.25, 0.1, 0.25, 1)`.
 - Reversing a running transition (the state flips back while the transition is still running) returns over the remaining distance in proportionally less time, like a browser: reversed 100ms into a 300ms linear transition, the way back takes about 100ms. `withTiming` would restart at the full 300ms.
 - Negative delays start the transition partway through (e.g., `'-5s'` on a 10s transition starts at 50%).
 
@@ -242,7 +243,7 @@ In a CSS animation they always flip halfway between the two keyframes. The `disp
 
 ## CSS Animations
 
-Use when the animation follows a predefined keyframe sequence independent of external state — loaders, pulse effects, entrance choreography. For the full property list, webfetch the [CSS Animations docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-animations).
+Use when the animation follows a predefined keyframe sequence independent of external state — loaders, pulse effects, entrance choreography. For the full property list, first read the types in `node_modules/react-native-reanimated/lib/typescript`, which match the installed version; webfetch the [CSS Animations docs](https://docs.swmansion.com/react-native-reanimated/docs/category/css-animations) second, as they describe the newest version only.
 
 ```tsx
 const pulse = {
@@ -257,6 +258,21 @@ const pulse = {
     animationDuration: '1200ms',
     animationIterationCount: 'infinite',
     animationTimingFunction: 'ease-in-out',
+  }}
+/>
+```
+
+A spinner turns at a constant speed, so set `animationTimingFunction: 'linear'`. With the default `'ease'` the ring slows down at the end of each turn.
+
+```tsx
+const spin = css.keyframes({ to: { transform: [{ rotate: '360deg' }] } });
+
+<Animated.View
+  style={{
+    animationName: spin,
+    animationDuration: '1000ms',
+    animationIterationCount: 'infinite',
+    animationTimingFunction: 'linear',
   }}
 />
 ```
@@ -336,9 +352,24 @@ function Dot() {
 
 - `animationTimingFunction` at the top level eases every interval between two consecutive keyframes of a property. A keyframe can carry its own `animationTimingFunction` to override it for the interval that starts there, up to the next keyframe that sets the same property; one on the last keyframe has no interval and is ignored.
 - Avoid `animationFillMode: 'forwards'` or `'both'` when a fractional `animationIterationCount` meets keyframes that mix relative (percentage) and absolute units for one property. If the parent resizes after the animation, the child retains stale dimensions. Either alone is fine.
-- For infinite CSS animations, set `animationIterationCount: 'infinite'`. The animation stops automatically on unmount — no manual cleanup needed.
 - Negative delays start the animation partway through its cycle.
 - Pause and resume with `animationPlayState: 'paused'` / `'running'`.
+
+---
+
+## CSS: symptoms and fixes
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The view jumps to the new value | `transitionDuration` is not set (the default is `0`), or the two values are not the same kind (`300` and `'auto'`) | Set `transitionDuration` (CSS Transitions, Rules); the same kind of value on both sides (Shared rules) |
+| A keyword property (`flexDirection`, `display`) changes at once | Discrete properties do not tween | `transitionBehavior: 'allow-discrete'`, or a layout transition (Discrete properties) |
+| Nothing animates when the view mounts, or the first frame shows the resting value | A transition never runs on mount; CSS attaches after the first paint | A CSS animation with the start value in the static style too (Mount animations) |
+| Nothing animates after a shared value write | A shared value written on the UI thread does not re-render | Drive the transition from React state or a prop (CSS Transitions) |
+| The view snaps back when the animation ends | `animationFillMode` is `'none'` by default | `animationFillMode: 'forwards'` (Mount animations) |
+| The animation restarts on each render | `css.keyframes()` is called inside the component | Call it once at module scope (Defining keyframes) |
+| An error when the style uses `Easing` | The `Easing` object of `withTiming` is not a CSS timing function | A named timing function, `cubicBezier()`, `steps()` or `linear()` (Shared rules) |
+| `onCSSAnimationEnd` never fires | An infinite animation never ends | Use `onCSSAnimationCancel` (Callbacks) |
+| No transition events with reduced motion | A transition whose duration plus delay is `0` is removed | Shorten to `1`, never `0` (Reduced motion) |
 
 ---
 
@@ -401,9 +432,7 @@ This updates the native text node directly on the UI thread, bypassing React and
 
 ## Infinite Animations
 
-CSS animations with `animationIterationCount: 'infinite'` clean up automatically on unmount.
-
-For shared value infinite animations, always cancel them in the `useEffect` cleanup:
+CSS animations with `animationIterationCount: 'infinite'` clean up automatically on unmount, and so does a shared value animation: `useSharedValue` cancels it when the component unmounts. Cancel explicitly to stop a loop early, or for values created with `makeMutable`:
 
 ```tsx
 useEffect(() => {
@@ -447,14 +476,14 @@ Most React Native style properties are animatable. Key exceptions and platform n
 
 ## Threading: scheduleOnRN instead of runOnJS
 
-`runOnJS` is removed in Reanimated 4. Use `scheduleOnRN` to call JS-thread functions from a worklet. Arguments are passed directly, not curried:
+`runOnJS` still works but is deprecated from Reanimated 4.1.0 (4.0.x has only `runOnJS`); use `scheduleOnRN` to call JS-thread functions from a worklet. Arguments are passed directly, not curried:
 
 ```tsx
-// Reanimated 3 (removed)
+// Reanimated 3 and 4.0.x; deprecated from 4.1.0, still works
 runOnJS(setCount)(newCount);
 
-// Reanimated 4
+// Reanimated 4.1.0+, preferred
 scheduleOnRN(setCount, newCount);
 ```
 
-`scheduleOnRN` schedules the call asynchronously on the React Native runtime. Functions passed to `scheduleOnRN` must be defined in JS thread scope (they cannot be created inside worklets or animation callbacks).
+Import it from `react-native-worklets`. It schedules the call asynchronously on the JS thread; the function passed to it must be defined there (component body or module scope), not inside a worklet.

@@ -2,7 +2,15 @@
 
 Animations for components entering, exiting, or changing position in the view hierarchy. Reanimated 4, New Architecture required.
 
-For predefined animation lists, modifiers, and parameters, webfetch the linked documentation pages below.
+## Contents
+
+- Entering and Exiting Animations
+- Layout Transitions
+- The `Keyframe` class for entering and exiting
+- List Layout Animations
+- LayoutAnimationConfig
+
+For predefined animation lists, modifiers, and parameters, first find the identifier in `node_modules/react-native-reanimated/lib/typescript`, which matches the installed version. The linked documentation pages below describe the newest version only; webfetch them second.
 
 ---
 
@@ -25,17 +33,26 @@ Predefined animation families include Fade, Slide, Zoom, Bounce, Flip, Stretch, 
 Chain modifiers on any predefined animation:
 
 ```tsx
-entering={FadeIn.duration(500).delay(200).springify().damping(15)}
+entering={FadeIn.delay(200).springify().damping(15)}
 ```
 
-Time-based modifiers (`.duration()`, `.easing()`) are incompatible with spring-based modifiers (`.springify()`, `.damping()`, `.mass()`, `.stiffness()`).
+`.easing()` has no effect once `.springify()` is used. A spring is duration-based (`.springify().duration(550).dampingRatio(0.75)`) or physics-based (`.springify().damping(30).stiffness(900)`); `.mass()` applies to both. When both kinds of modifier are present, `duration` and `dampingRatio` win and `damping` and `stiffness` are ignored.
 
 ### Gotchas
 
-- **`nativeID` conflict (New Architecture)**: Reanimated uses `nativeID` internally for entering animations. Overwriting it breaks the animation. Wrap animated children in a plain `View` to work around this, especially with `TouchableWithoutFeedback`.
+- **`nativeID` conflict (New Architecture)**: Reanimated sets its own `nativeID` on an animated component to run the entering animation. A component that gets a different `nativeID` does not run its entering animation; from 4.8.0 a development warning says so, and `nativeID={undefined}` no longer stops the animation. Some parents, for example `TouchableWithoutFeedback` with a `nativeID`, give their `nativeID` to their child. Fix: put the `nativeID` on a plain `View` that wraps the animated component.
 - **View flattening**: Removing a non-animated parent triggers exiting animations in its children, but the parent will not wait for children to finish. Add `collapsable={false}` to the parent to prevent this.
 - **Spring-based animations**: Not yet available on the web platform.
 - **Performance**: Define animation builders outside of components or wrap with `useMemo`.
+- `.energyThreshold()` (default `6e-9`) decides when a spring rests (4.1.0+); `.restDisplacementThreshold()` and `.restSpeedThreshold()` are no-ops since 4.1.0.
+
+Override a preset's start and end state (entering/exiting only, not layout transitions):
+
+```tsx
+entering={FadeInDown.withInitialValues({ translateY: 420 }).withTargetValues({ translateY: 0 })}
+```
+
+From 4.4.0: flat transform props (`{ translateX: 50 }`) and `withTargetValues`. Below 4.4.0 only `withInitialValues({ transform: [{ translateX: 50 }] })` exists.
 
 ---
 
@@ -53,7 +70,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 </Animated.View>
 ```
 
-Predefined transitions: `LinearTransition`, `SequencedTransition`, `FadingTransition`, `JumpingTransition`, `CurvedTransition`, `EntryExitTransition`.
+Predefined layout transitions: `LinearTransition`, `SequencedTransition`, `FadingTransition`, `JumpingTransition`, `CurvedTransition`, `EntryExitTransition`.
 
 The generic `Layout` transition from older Reanimated versions is deprecated. Use `LinearTransition`.
 
@@ -61,7 +78,7 @@ The generic `Layout` transition from older Reanimated versions is deprecated. Us
 
 ---
 
-## [Keyframe Animations](https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/keyframe-animations)
+## [The `Keyframe` class for entering and exiting](https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/keyframe-animations)
 
 For complex multi-step entering/exiting animations beyond what presets offer:
 
@@ -109,7 +126,7 @@ Animate item layout changes in `FlatList` when items are added, removed, or reor
 - Only works with single-column `FlatList`. `numColumns` cannot be greater than 1.
 - Items must have a `key` or `id` property (or provide a custom `keyExtractor`).
 - Set `itemLayoutAnimation` to `undefined` to disable at runtime.
-- Use `.skipEnteringExitingAnimations` to prevent entering/exiting animations on initial mount and unmount of the FlatList.
+- `skipEnteringExitingAnimations` is a prop on `Animated.FlatList`, not a modifier. Any defined value, including `false`, skips; pass it only when skipping.
 
 ---
 
@@ -125,7 +142,7 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 </LayoutAnimationConfig>
 ```
 
-Can be nested. For FlatLists, use the `.skipEnteringExitingAnimations` modifier on `itemLayoutAnimation` instead.
+Can be nested. For FlatLists, pass the `skipEnteringExitingAnimations` prop on `Animated.FlatList` instead, which applies this wrapper.
 
 ---
 

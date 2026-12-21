@@ -28,7 +28,7 @@ Selector keys go inside each property; a top-level `':active': { ... }` block is
 ### Rules
 
 - A selector only switches the value. The switch animates when the property has a transition (`transitionProperty` and a duration, as for any transition); without one it snaps.
-- `default` is the resting value. Leaving it out means the selector animates back to the property's own default value, for example transparent for a color or `1` for `opacity`; the pseudo object owns the property, so a value from an earlier entry of the style array is not used.
+- `default` is the resting value. Without it, native shows the value the pseudo object replaced (an earlier entry of the style array, or the plain prop next to `animatedProps`) only until the first press. After the release it rests at the built-in default, for example transparent for a color, black for an SVG `fill`, or `1` for `opacity`. Web keeps the replaced value. This holds through 4.8.0, so always write `default`.
 - While a selector matches, its values win over re-renders and regular transitions of the same property. A CSS animation targeting that property still overrides it. Do not drive the same property with an animated style as well; the two do not compose.
 - When several selectors match at once, the one further right in this fixed order wins, whatever the order of keys in the object: `:focus-within < :focus < :hover < :active < :active-deepest`.
 - The transition callbacks (`onCSSTransition*`, `animations.md`) fire for selector-driven transitions too.

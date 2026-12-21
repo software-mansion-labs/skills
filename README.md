@@ -233,6 +233,7 @@ skills/
 │   │   │   ├── animations.md
 │   │   │   ├── canvas-animations.md
 │   │   │   ├── canvas-atlas.md
+│   │   │   ├── css-pseudo-selectors.md
 │   │   │   ├── gpu-animations.md
 │   │   │   ├── layout-animations.md
 │   │   │   ├── scroll-and-events.md
@@ -278,6 +279,7 @@ skills/
 │   │   │   ├── SKILL.md
 │   │   │   └── threading-safety.md
 │   │   ├── multithreading/
+│   │   │   ├── performance-practices.md
 │   │   │   ├── setup-and-advanced.md
 │   │   │   ├── shared-memory.md
 │   │   │   ├── SKILL.md

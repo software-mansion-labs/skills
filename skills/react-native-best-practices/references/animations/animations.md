@@ -21,6 +21,10 @@ Does a view move from one screen to another when the user navigates?
 (Photo from a list to its details screen, avatar from a row to a profile)
 └── YES → Use a Shared Element Transition (4.8.0+)        → see shared-element-transitions.md
 
+Is the task to convert existing shared value animations to CSS?
+(Migrate, port or audit useAnimatedStyle / withTiming code, drop worklets)
+└── YES → Follow the migration walk                       → see ../migrate-to-css-animations/SKILL.md
+
 Does the effect require per-pixel GPU computation?
 (Particle systems, fluid/physics sims, procedural noise, SDF shapes, 3D scenes)
 ├── YES → Use GPU Shaders (react-native-wgpu + TypeGPU)   → see gpu-animations.md

@@ -54,6 +54,7 @@ Production patterns for React Native apps on the New Architecture, covering:
 | **SVG**            | Vector graphics, icons, charts, illustrations with React Native SVG                                                                                                                                  |
 | **On-device AI**   | LLMs, computer vision, OCR, audio processing, embeddings with React Native ExecuTorch                                                                                                                |
 | **Rich Text**      | Rich text editing with react-native-enriched and Markdown rendering with react-native-enriched-markdown: formatting toolbar, mentions, links, GFM tables, task lists, LaTeX math                     |
+| **Migrate to CSS animations** | Converting Reanimated shared value animations to CSS transitions and CSS animations, with a verdict for each animation: migrate, needs approval, or keep on shared values |
 | **Multithreading** | Worker Runtimes, scheduling APIs, shared memory with React Native Worklets                                                                                                                           |
 | **Worklets Bundle Mode** | Expo and React Native CLI setup, third-party imports and Fast Refresh with virtual modules in Worklets 0.15 or Metro patches in Worklets 0.10–0.14                                             |
 | **Audio**          | Playback, recording, visualization, session management with React Native Audio API                                                                                                                   |
@@ -279,6 +280,21 @@ skills/
 │   │   │   ├── setup-and-templates.md
 │   │   │   ├── SKILL.md
 │   │   │   └── threading-safety.md
+│   │   ├── migrate-to-css-animations/
+│   │   │   ├── references/
+│   │   │   │   ├── callbacks.md
+│   │   │   │   ├── colors.md
+│   │   │   │   ├── drivers.md
+│   │   │   │   ├── easing.md
+│   │   │   │   ├── imperative-control.md
+│   │   │   │   ├── press-feedback.md
+│   │   │   │   ├── properties.md
+│   │   │   │   ├── reduced-motion.md
+│   │   │   │   ├── springs-and-clamp.md
+│   │   │   │   ├── svg.md
+│   │   │   │   ├── transitions-and-animations.md
+│   │   │   │   └── value-functions.md
+│   │   │   └── SKILL.md
 │   │   ├── multithreading/
 │   │   │   ├── performance-practices.md
 │   │   │   ├── setup-and-advanced.md

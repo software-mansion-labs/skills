@@ -82,4 +82,4 @@ It throws `AudioOutputException`:
 | `Timeout` | The route was not confirmed within 3000 ms. |
 | `Cancelled` | Observing stopped before the route changed. |
 
-During a VoIP call from `io.fishjam:client-voip`, Telecom owns the route. The listed ids are Telecom endpoints, and `selectAudioOutput` sends the request to Telecom.
+During a VoIP call from `io.fishjam:android-client-voip`, Telecom owns the route. The listed ids are Telecom endpoints, and `selectAudioOutput` sends the request to Telecom.

@@ -1,6 +1,6 @@
 # Setup
 
-Package: `io.fishjam.client`. Group `io.fishjam`, artifact `client`. Use the latest version on Maven Central. The snippets below say `<version>` for that release. `io.fishjam:client-voip` uses the same version.
+Package: `io.fishjam.android.client`. Group `io.fishjam`, artifact `android-client`. Use the latest version on Maven Central. The snippets below say `<version>` for that release. `io.fishjam:android-client-voip` uses the same version.
 
 Minimum Android 7.0 (API 24). Java 17. Native code ships for `arm64-v8a` and `x86_64` only. An ABI filter that drops both of those will not load the SDK.
 
@@ -46,19 +46,19 @@ kotlin {
 }
 
 dependencies {
-    implementation("io.fishjam:client:<version>")
+    implementation("io.fishjam:android-client:<version>")
 }
 ```
 
 Groovy:
 
 ```groovy
-implementation 'io.fishjam:client:<version>'
+implementation 'io.fishjam:android-client:<version>'
 ```
 
 The artifact brings `org.webrtc` and `kotlinx-serialization-json` onto the compile classpath (`api`). It ships consumer ProGuard rules for WebRTC, JNA, and the UniFFI classes. Leave those rules in place when the app uses R8.
 
-VoIP calls use a second artifact, `io.fishjam:client-voip`, at the same version. That artifact already depends on `io.fishjam:client`.
+VoIP calls use a second artifact, `io.fishjam:android-client-voip`, at the same version. That artifact already depends on `io.fishjam:android-client`.
 
 ## Permissions the SDK manifest already merges
 
@@ -88,7 +88,7 @@ Background camera, microphone, or screen share needs the typed foreground-servic
 
 <application>
     <service
-        android:name="io.fishjam.client.FishjamForegroundService"
+        android:name="io.fishjam.android.client.FishjamForegroundService"
         android:exported="false"
         android:foregroundServiceType="camera|microphone|mediaProjection" />
 </application>

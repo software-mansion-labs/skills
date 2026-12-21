@@ -1,12 +1,12 @@
 # Setup
 
-The native iOS SDK is the Swift package `FishjamClient`. Minimum iOS 15.
+The native iOS SDK is the Swift package `fishjam-ios-client`. Import the `FishjamClient` product. Minimum iOS 15.
 
 ## Swift Package Manager
 
 In Xcode: File → Add Package Dependencies…
 
-1. Paste `https://github.com/fishjam-cloud/ios-client`.
+1. Paste `https://github.com/fishjam-cloud/fishjam-ios-client`.
 2. Dependency rule: Up to Next Major Version, from the latest release.
 3. Add the `FishjamClient` product to the app target.
 
@@ -14,19 +14,19 @@ In a `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/fishjam-cloud/ios-client", from: "<version>"),
+    .package(url: "https://github.com/fishjam-cloud/fishjam-ios-client", from: "<version>"),
 ],
 targets: [
     .target(
         name: "MyApp",
         dependencies: [
-            .product(name: "FishjamClient", package: "FishjamClient"),
+            .product(name: "FishjamClient", package: "fishjam-ios-client"),
         ]
     ),
 ]
 ```
 
-The product name and the package name are both `FishjamClient`. `<version>` is the latest git tag on `https://github.com/fishjam-cloud/ios-client`.
+The product you import is `FishjamClient`. The package name is `fishjam-ios-client`. `<version>` is the latest git tag on `https://github.com/fishjam-cloud/fishjam-ios-client`.
 
 ```swift
 import FishjamClient

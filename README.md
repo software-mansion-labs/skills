@@ -85,7 +85,7 @@ Best practices for setting up and migrating to Detour, Software Mansion's deferr
 
 ### [fishjam](./skills/fishjam/)
 
-Guidance for building real-time video, audio, and livestreaming apps with [Fishjam](https://fishjam.io), Software Mansion's hosted WebRTC platform. Covers the platform fundamentals (rooms, peers, tracks, two-tier auth, notifications, REST API), compositions (mixing live streams into new outputs with scenes, React templates, and room forwarding), the Node.js and Python server SDKs (including AI voice agents and Gemini Live integration), the React web client, the React Native / Expo client, and the native Android (`io.fishjam:client`) and iOS (`FishjamClient`) SDKs.
+Guidance for building real-time video, audio, and livestreaming apps with [Fishjam](https://fishjam.io), Software Mansion's hosted WebRTC platform. Covers the platform fundamentals (rooms, peers, tracks, two-tier auth, notifications, REST API), compositions (mixing live streams into new outputs with scenes, React templates, and room forwarding), the Node.js and Python server SDKs (including AI voice agents and Gemini Live integration), the React web client, the React Native / Expo client, and the native Android (`io.fishjam:android-client`) and iOS (`fishjam-ios-client`) SDKs.
 
 ### [react-native-moq](./skills/react-native-moq/)
 

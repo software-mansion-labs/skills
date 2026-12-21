@@ -14,7 +14,7 @@ client.foregroundServiceConfig = ForegroundServiceConfig(
 )
 ```
 
-Leave `foregroundServiceConfig` unset for a VoIP call from `io.fishjam:client-voip`. That call runs its own phone-call service. See `voip.md`.
+Leave `foregroundServiceConfig` unset for a VoIP call from `io.fishjam:android-client-voip`. That call runs its own phone-call service. See `voip.md`.
 
 ## Start it yourself
 
@@ -60,4 +60,4 @@ On Android 13 and later, `start` asks for `POST_NOTIFICATIONS` if the user has n
 | `onlyAlertOnce` | false | Sound and vibration only the first time. |
 | `contentIntent` | null | Tap action. Null opens the app's launcher activity without finishing the activities above it. |
 
-If `startForegroundService` returns null, `FishjamForegroundService` is missing from the app manifest. The log line is `io.fishjam.client.FishjamForegroundService is not declared in AndroidManifest.xml`.
+If `startForegroundService` returns null, `FishjamForegroundService` is missing from the app manifest. The log line is `io.fishjam.android.client.FishjamForegroundService is not declared in AndroidManifest.xml`.

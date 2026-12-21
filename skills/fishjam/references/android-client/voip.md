@@ -1,11 +1,11 @@
 # VoIP calls
 
-`io.fishjam:client-voip` rings an Android call with Firebase Cloud Messaging and Telecom. It does not join the Fishjam room, and it does not tell the other phone that this phone hung up. The app joins with a peer token from its backend, publishes the microphone, and ends the call when the other peer leaves the room.
+`io.fishjam:android-client-voip` rings an Android call with Firebase Cloud Messaging and Telecom. It does not join the Fishjam room, and it does not tell the other phone that this phone hung up. The app joins with a peer token from its backend, publishes the microphone, and ends the call when the other peer leaves the room.
 
-Use the same `<version>` as `io.fishjam:client`. The VoIP artifact already depends on `io.fishjam:client`.
+Use the same `<version>` as `io.fishjam:android-client`. The VoIP artifact already depends on `io.fishjam:android-client`.
 
 ```kotlin
-implementation("io.fishjam:client-voip:<version>")
+implementation("io.fishjam:android-client-voip:<version>")
 ```
 
 Leave `FishjamClient.foregroundServiceConfig` unset. This artifact runs `VoIPCallService` (`foregroundServiceType="phoneCall"`). The media foreground service in `foreground-service.md` is a different service.
@@ -38,7 +38,7 @@ Android delivers every FCM message to one messaging service. `VoIPMessagingServi
 
 `MyMessagingService` extends `FirebaseMessagingService`. Non-VoIP messages and later token callbacks are forwarded to it.
 
-To own the service yourself, remove `io.fishjam.client.voip.VoIPMessagingService` with `tools:node="remove"` and call `VoIPMessagingService.handleVoIPMessage(context, data)` and `VoIPMessagingService.handleNewToken(token)` from the app's service.
+To own the service yourself, remove `io.fishjam.android.client.voip.VoIPMessagingService` with `tools:node="remove"` and call `VoIPMessagingService.handleVoIPMessage(context, data)` and `VoIPMessagingService.handleNewToken(token)` from the app's service.
 
 ## Push token
 

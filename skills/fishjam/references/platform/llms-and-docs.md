@@ -45,8 +45,8 @@ Useful sub-trees of the docs:
   - `@fishjam-cloud/react-native-client` — React Native / Expo wrapper (source at `packages/mobile-client/`)
   - `@fishjam-cloud/webrtc-client` — low-level WebRTC primitives
   - `@fishjam-cloud/react-native-webrtc` — fork of `react-native-webrtc` with native modules
-  - `io.fishjam:client` — native Android SDK on Maven Central (source at `packages/android-client/`). VoIP calls are `io.fishjam:client-voip`.
-  - `FishjamClient` — native iOS SDK, Swift package `https://github.com/fishjam-cloud/ios-client` (source at `packages/ios-client/`)
+  - `io.fishjam:android-client` — native Android SDK on Maven Central (source at `packages/android-client/`). VoIP calls are `io.fishjam:android-client-voip`.
+  - `fishjam-ios-client` — native iOS SDK (import `FishjamClient`), Swift package `https://github.com/fishjam-cloud/fishjam-ios-client` (source at `packages/ios-client/`)
 
 ## When to use which
 

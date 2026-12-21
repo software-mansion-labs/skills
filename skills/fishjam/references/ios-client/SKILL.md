@@ -1,12 +1,12 @@
 ---
 name: fishjam-ios-client
-description: "Native iOS SDK for Fishjam, the FishjamClient Swift package. Use when writing a Swift iOS app that joins a Fishjam room, renders video, uses the camera or microphone, routes call audio, shares the screen with a Broadcast Upload Extension and an App Group, integrates CallKit, places VoIP calls with PushKit, or shows Picture-in-Picture. Trigger on: 'fishjam-cloud/ios-client', 'import FishjamClient', 'FishjamClient Swift', 'RTCAppGroupIdentifier', 'RTCScreenSharingExtension', 'Broadcast Upload Extension', 'ScreenCapturePicker', 'presentBroadcastPicker', 'CallKitConfig', 'registerForVoIPPushes', 'VoIP.shared', 'fishjam ios', 'native ios fishjam'. A React Native or Expo app uses the react-native-client sub-skill."
+description: "Native iOS SDK for Fishjam, Swift package fishjam-ios-client. Use when writing a Swift iOS app that joins a Fishjam room, renders video, uses the camera or microphone, routes call audio, shares the screen with a Broadcast Upload Extension and an App Group, integrates CallKit, places VoIP calls with PushKit, or shows Picture-in-Picture. Trigger on: 'fishjam-cloud/fishjam-ios-client', 'import FishjamClient', 'FishjamClient Swift', 'RTCAppGroupIdentifier', 'RTCScreenSharingExtension', 'Broadcast Upload Extension', 'ScreenCapturePicker', 'presentBroadcastPicker', 'CallKitConfig', 'registerForVoIPPushes', 'VoIP.shared', 'fishjam ios', 'native ios fishjam'. A React Native or Expo app uses the react-native-client sub-skill."
 license: MIT
 ---
 
 # Fishjam iOS Client
 
-`FishjamClient` — Fishjam's SDK for a **native iOS app** written in Swift. Minimum version is iOS 15. Install it with Swift Package Manager from `https://github.com/fishjam-cloud/ios-client`.
+`fishjam-ios-client` — Fishjam's SDK for a **native iOS app** written in Swift. Import `FishjamClient`. Minimum version is iOS 15. Install it with Swift Package Manager from `https://github.com/fishjam-cloud/fishjam-ios-client`.
 
 > **Read `../platform/SKILL.md` first** for rooms, peers, tracks, and tokens.
 >
@@ -16,16 +16,16 @@ license: MIT
 
 In Xcode: File → Add Package Dependencies…
 
-1. Paste `https://github.com/fishjam-cloud/ios-client`.
+1. Paste `https://github.com/fishjam-cloud/fishjam-ios-client`.
 2. Dependency rule: Up to Next Major Version, from the latest release.
 3. Add the `FishjamClient` product to the app target.
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/fishjam-cloud/ios-client", from: "<version>")
+.package(url: "https://github.com/fishjam-cloud/fishjam-ios-client", from: "<version>")
 ```
 
-`<version>` is the latest git tag on that repository. This skill does not name a release. The product name and the package name are both `FishjamClient`.
+`<version>` is the latest git tag on that repository. This skill does not name a release. The product you import is `FishjamClient`. The package name is `fishjam-ios-client`.
 
 ```swift
 import FishjamClient
@@ -42,7 +42,7 @@ Full install, Info.plist, and background modes: `setup.md`.
 
 | What you need | API | Reference |
 |---|---|---|
-| Install, Info.plist, background modes | Swift package `FishjamClient` | `setup.md` |
+| Install, Info.plist, background modes | Swift package `fishjam-ios-client` | `setup.md` |
 | Join and leave a room | `joinRoom`, `leaveRoom`, `peerStatus`, `events` | `connection.md` |
 | Remote peers and video | `roomState`, `VideoView` | `peers-and-video.md` |
 | Camera and microphone | `startCamera`, `startMicrophone`, `initializeDevices` | `devices.md` |

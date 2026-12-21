@@ -143,24 +143,3 @@ import { LayoutAnimationConfig } from 'react-native-reanimated';
 ```
 
 Can be nested. For FlatLists, pass the `skipEnteringExitingAnimations` prop on `Animated.FlatList` instead, which applies this wrapper.
-
----
-
-## [Shared Element Transitions](https://docs.swmansion.com/react-native-reanimated/docs/shared-element-transitions/overview)
-
-**Status: Experimental. Not recommended for production.**
-
-Animates a view between two screens during navigation:
-
-```tsx
-<Animated.Image
-  sharedTransitionTag="hero-image"
-  sharedTransitionStyle={SharedTransition.duration(550).springify()}
-/>
-```
-
-- Requires React Navigation native stack navigator. Tab navigator and `transparentModal` (iOS) are not supported.
-- Tags must be unique per screen. Add the same tag to matching components on both screens.
-- Default duration: 500ms. Animates width, height, position, transform, backgroundColor, opacity.
-- iOS supports progress-based (swipe gesture) transitions. Android uses timing-based transitions only.
-- Custom animation functions are not yet supported.

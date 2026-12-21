@@ -41,6 +41,8 @@ Add the Software Mansion marketplace and install the plugin:
 
 The skills are available immediately. Run `/plugin marketplace update swmansion` to get repository updates, or enable auto-update for the marketplace in `/plugin`.
 
+The plugin has one [hook](https://code.claude.com/docs/en/hooks.md). At session start it runs `node` on `hooks/remind-react-native-skill.js`, which reads only the `package.json` of the project: if `react-native` is in `dependencies` or `devDependencies`, it tells Claude to open the `react-native-best-practices` skill before the first edit, and otherwise it prints nothing. The hook sends no data, and `SWM_SKILLS_HOOK=off` (or `0`, or `false`) turns it off. In an eval on 2026-12-03, Claude Haiku 5.5 opened the skill in 5 of 36 runs without the hook and in 36 of 36 runs with it.
+
 ## Available Skills
 
 ### [react-native-best-practices](./skills/react-native-best-practices/)

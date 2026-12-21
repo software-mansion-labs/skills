@@ -1,8 +1,8 @@
 # Bundle Mode + uniwind (and other `react-native`-remapping resolvers)
 
-Source: https://github.com/software-mansion/react-native-reanimated/issues/9817 (root cause in the issue body, workaround in
-the maintainer comment). Not fixable inside worklets — Metro provides no way to prevent resolution cycles — so the fix lives in
-the app's `metro.config.js`.
+Use this only if the installed Worklets resolver still redirects `react-native` to
+`bundleMode/shims/reactNativeShim.js` and that shim requires `react-native`. Skip it for versions without the shim,
+including Worklets 0.15. See [issue #9817](https://github.com/software-mansion/react-native-reanimated/issues/9817).
 
 ## The problem
 
@@ -64,6 +64,3 @@ cannot form.
   e.g. `require.resolve('react-native', { paths: [__dirname] })` from the app package.
 - Other remapping libraries (e.g. NativeWind): same guard pattern, but scope the origin check to that library's package dir
   instead of uniwind's. This variant is untested — the issue thread only validates the uniwind one.
-- Watch the upstream issue: it proposes a sentinel-specifier fix inside worklets; if that ships, this guard becomes
-  unnecessary (check `node_modules/react-native-worklets/bundleMode/shims/reactNativeShim.js` — if it no longer contains
-  `require('react-native')`, the fix landed).

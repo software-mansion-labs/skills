@@ -1,4 +1,4 @@
-# Bundle Mode metro patches — npm / Yarn 1 classic (patch-package)
+# Worklets 0.10–0.14 Metro patches — npm / Yarn 1 classic (patch-package)
 
 Applies the metro + metro-runtime Bundle Mode patches with `patch-package`.
 Use the **patch-package-format** patch files (named `metro+{ver}.patch` /
@@ -7,15 +7,16 @@ npm commands for their yarn equivalents (`yarn patch-package` instead of
 `npx patch-package`, `yarn install` instead of `npm ci`).
 
 ```bash
-BASE=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/main/packages/react-native-worklets/bundleMode/patches
+BASE=https://raw.githubusercontent.com/software-mansion/react-native-reanimated/worklets-0.14-stable/packages/react-native-worklets/bundleMode/patches
 ```
 
-Download the patch files from `$BASE/patch-package/{metro,metro-runtime}/` into
-`./patches`, then run `npx patch-package`. Make sure a `prepare` or
-`postinstall` script runs `patch-package` so it re-applies after installs.
+Install `patch-package` as a dev dependency if missing. Download the files selected in the pre-0.15 guide
+from `$BASE/patch-package/{metro,metro-runtime}/` into `./patches`. Name the local files for the installed
+versions. After checking package locations below, run `npx patch-package`. Preserve existing scripts when
+adding `patch-package` to `prepare` or `postinstall` so it runs on future installs.
 
 **Check where each package physically sits first**
-(`ls -d node_modules/metro node_modules/metro-runtime node_modules/*/node_modules/metro-runtime node_modules/@*/*/node_modules/metro-runtime`).
+(`find node_modules -name metro -o -name metro-runtime`).
 In npm workspace repos `metro-runtime` is often NOT hoisted to root (nested
 under `react-native`, `metro`, etc.) and the stock patch fails with "Patch file
 found for package metro-runtime which is not present at

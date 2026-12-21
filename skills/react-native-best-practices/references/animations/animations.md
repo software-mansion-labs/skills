@@ -41,6 +41,7 @@ Does the effect require per-pixel GPU computation?
             │   └── YES → Use CSS Transition with `:active` (4.5.0+), else Pressable + React state
             └── Continuous tracking, math, or layout reads?
                 └── YES → Use Shared Value Animation (useSharedValue + useAnimatedStyle)
+                    └── Text shows the value? → Animated.Text with the shared value as a child (4.8.0+) → see Animating Text
 ```
 
 Default to CSS transitions and CSS animations. They are declarative, easier to read, and remove the overhead of worklet execution. This includes simple gesture feedback like button presses: from 4.5.0 use a CSS transition with the `:active` pseudo-selector, and below that a CSS transition driven by `Pressable` + React state; either way you avoid shared values, worklets and thread bridging. Reach for shared values when the animation requires continuous tracking (pan, pinch, scroll), per-frame math, or layout reads. When the scene animates more than ~100 elements on low-end Android or ~500 on iOS, switch to Reanimated + `react-native-skia`, which renders to a single canvas and avoids per-view overhead. Reach for GPU shaders (`react-native-wgpu` + TypeGPU) when the animation involves per-pixel computation, physics simulations, or 3D rendering that operates outside the React Native view hierarchy.
@@ -410,33 +411,32 @@ Avoid reading `sharedValue.value` on the JS thread inside React render or event 
 
 ## Animating Text
 
-Avoid updating `Animated.Text` content by changing state — it triggers a full React re-render for every frame.
-
-For animated numeric counters or any frequently-changing text, use `AnimatedTextInput` with `animatedProps`:
+Text that changes on every frame (a counter, a percentage, a timer) must not come from React state: a state update per frame re-renders the component on each frame. Keep the number in a shared value. From 4.8.0 (see `SKILL.md` for the installed version), pass the shared value or a derived value as a child of `Animated.Text`: the UI thread updates the text, and the component does not re-render. Static text and more than one shared value can be mixed in one `Animated.Text`.
 
 ```tsx
-import Animated, { useAnimatedProps, type SharedValue } from 'react-native-reanimated';
+function Progress({ progress }: { progress: SharedValue<number> }) {
+  const percent = useDerivedValue(() => String(Math.round(progress.value * 100)));
+  return <Animated.Text style={{ fontVariant: ['tabular-nums'] }}>{percent}%</Animated.Text>;
+}
+```
+
+Pass the shared value itself, never `progress.value`: reading `.value` in render blocks the JS thread, and the text becomes a snapshot that never updates. The value must be a `string`, a `number`, `null` or `undefined`; TypeScript rejects other types. A number shows as it is, so round it or add a unit in `useDerivedValue`. `null`, `undefined` and `''` show an empty text that keeps its height. `fontVariant: ['tabular-nums']` gives all digits the same width, so the text does not move.
+
+Below 4.8.0, or on 4.8.x with the `USE_ANIMATION_BACKEND` static feature flag on (shared value children do not update then), animate the `text` prop of a `TextInput`, and `defaultValue` for the first render:
+
+```tsx
 import { TextInput } from 'react-native';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-function Counter({ progress }: { progress: SharedValue<number> }) {
-  const animatedProps = useAnimatedProps(() => ({
-    text: String(Math.round(progress.value)),
-    defaultValue: '0',
-  }));
-
-  return (
-    <AnimatedTextInput
-      animatedProps={animatedProps}
-      editable={false}
-      style={styles.counter}
-    />
-  );
+function Progress({ progress }: { progress: SharedValue<number> }) {
+  const animatedProps = useAnimatedProps(() => {
+    const text = `${Math.round(progress.value * 100)}%`;
+    return { text, defaultValue: text };
+  });
+  return <AnimatedTextInput animatedProps={animatedProps} editable={false} underlineColorAndroid="transparent" />;
 }
 ```
-
-This updates the native text node directly on the UI thread, bypassing React and eliminating re-renders.
 
 ---
 

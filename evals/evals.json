@@ -1885,14 +1885,14 @@
           ]
         },
         {
-          "id": 156,
+          "id": 196,
           "prompt": "Replace AppsFlyer with Detour in our native iOS app.",
           "should_trigger": false,
           "expected_output": "Migration from AppsFlyer; migrate-to-detour handles it, not onboarding.",
           "files": []
         },
         {
-          "id": 157,
+          "id": 197,
           "prompt": "Add a settings screen with a dark mode toggle to my Expo app.",
           "should_trigger": false,
           "expected_output": "Unrelated UI task.",
@@ -1905,7 +1905,7 @@
       "skill_path": "../skills/detour/migrate-to-detour",
       "evals": [
         {
-          "id": 151,
+          "id": 191,
           "prompt": "Our Expo app uses react-native-branch with React Navigation. Move us to Detour, including the PURCHASE and ADD_TO_WISHLIST events we log.",
           "expected_output": "Branch to Detour for React Native: Detour Dashboard once, the Detour host replacing app.link, @swmansion/react-native-detour with peer dependencies, DetourProvider and React Navigation linking, Purchase mapped to DetourEventNames.Purchase, ADD_TO_WISHLIST mapped to the custom name add_to_wishlist, and cleanup only after confirmation.",
           "files": [],
@@ -1928,7 +1928,7 @@
           ]
         },
         {
-          "id": 152,
+          "id": 192,
           "prompt": "Our native Android app uses AppsFlyer OneLink on onelink.me and logs af_purchase and af_ad_view. Replace AppsFlyer with Detour.",
           "expected_output": "AppsFlyer to Detour for Android: Detour host replacing onelink.me with the Dashboard intent filter, Detour SDK from Maven Central, one link callback replacing onDeepLink and onInstallConversionData, af_purchase mapped to Purchase and af_ad_view to AdImpression, and App Link verification with pm verify-app-links.",
           "files": [],
@@ -1954,7 +1954,7 @@
           ]
         },
         {
-          "id": 153,
+          "id": 193,
           "prompt": "How do Branch's $canonical_url and AppsFlyer's deep_link_value map to Detour?",
           "expected_output": "Concept mapping: Detour returns a ready route (path plus query), the path, parsed params, and the URL through one callback; the destination goes in the link path.",
           "files": [],
@@ -1967,14 +1967,14 @@
           ]
         },
         {
-          "id": 154,
+          "id": 194,
           "prompt": "My Branch links stopped opening the app after I changed the bundle ID. How do I fix the Branch configuration?",
           "should_trigger": false,
           "expected_output": "Branch troubleshooting without a migration request.",
           "files": []
         },
         {
-          "id": 155,
+          "id": 195,
           "prompt": "Set up Detour in my new Flutter app. It has no deep linking yet.",
           "should_trigger": false,
           "expected_output": "First-time setup; detour-onboarding handles it.",

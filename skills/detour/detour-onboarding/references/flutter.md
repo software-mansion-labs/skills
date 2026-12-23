@@ -14,9 +14,9 @@ Docs (Markdown): https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.
 
 ## Requirements
 
-- Dart `^3.11.1`, so Flutter 3.41.3 or higher. The plugin also declares `flutter: '>=3.3.0'`, but the Dart constraint is the one that applies.
+- Flutter 3.41.0 or higher (Dart `^3.11.0`). Building for iOS with Xcode 27 needs Flutter 3.44.8 or higher.
 - Android `minSdk` 24 (the value of `flutter.minSdkVersion` in Flutter 3.41).
-- iOS deployment target 13.0 at minimum, 15.0 recommended. CocoaPods resolves the plugin's `Detour ~> 1.1.0` pod against the app's target: 13.0–14.x gets `Detour` 1.1.1, 15.0 or higher gets 1.1.2 (which requires iOS 15). For 1.1.2, set `platform :ios, '15.0'` in `ios/Podfile` and `IPHONEOS_DEPLOYMENT_TARGET = 15.0` for the Runner target, then run `pod update Detour` (`pod install` keeps the version in `Podfile.lock`).
+- iOS 15.0 or higher. With CocoaPods, set `platform :ios, '15.0'` (or higher) in `ios/Podfile`.
 - Links are processed on Android and iOS only. On web, macOS, Linux, and Windows the plugin is a no-op, so call it from shared code without platform checks.
 
 Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md, section "Requirements"
@@ -24,12 +24,14 @@ Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md,
 ## Install
 
 ```bash
-flutter pub add detour_flutter_plugin
-cd ios && pod install && cd ..
+flutter pub add detour_flutter_plugin   # pubspec.yaml: detour_flutter_plugin: ^1.3.0
 ```
 
-- Use 1.2.1 or higher. 1.1.1 and 1.2.0 fail Android release builds with `Type com.swmansion.detour.BuildConfig is defined multiple times`.
-- The plugin pulls in the native SDKs (Android `com.swmansion.detour:detour-sdk:1.1.0`, iOS pod `Detour ~> 1.1.0`). Do not add them to the app. Keep `google()` and `mavenCentral()` in the Android repositories.
+- The plugin pulls in the native SDKs. Do not add them to the app. Keep `google()` and `mavenCentral()` in the Android repositories.
+  - Android: `com.swmansion.detour:detour-sdk:1.2.0`.
+  - iOS with Swift Package Manager (Flutter's default from 3.44): `Detour` 1.3.0 or newer. Flutter downloads it during the build.
+  - iOS with CocoaPods: `Detour ~> 1.2.0`, because the CocoaPods trunk does not publish 1.3.0 and later. Run `cd ios && pod install` after changing iOS dependencies.
+  - Which manager the project uses: `flutter config --enable-swift-package-manager` or `--no-enable-swift-package-manager` switches it. Keep the project's current choice unless the user asks.
 
 Credentials: pass the key and the App ID at build time instead of writing them into Dart files. Create `detour.json` in the project root, add it to `.gitignore`, and pass it to every `flutter run` / `flutter build` command, in CI too:
 
@@ -156,7 +158,7 @@ class _MyAppState extends State<MyApp> {
 - `DetourService` delivers deferred, Universal Link / App Link, and custom-scheme links to one listener. Create one instance at the app root. `start()` configures the native SDK once; later calls do nothing until `stop()`.
 - Navigate through the router instance or a `GlobalKey<NavigatorState>`. The `context` of the widget that builds `MaterialApp` is above the router, so `context.go` or `Navigator.of(context)` there fails.
 - Call `consumePendingIntent()` after navigating. Until then `pendingIntent` keeps the same intent and the next listener call routes again.
-- `intent.link`: `route` (path and query, app hash removed), `pathname`, `params` (`Map<String, String>`), `url`, `type` (`LinkType.deferred`, `verified`, `scheme`). `intent.source`: `DetourIntentSource.initial`, `runtime`, `manual`.
+- `intent.link`: `route` (path and query, app hash removed), `pathname`, `params` (`Map<String, String>`, without the URL fragment), `url`, `type` (`LinkType.deferred`, `verified`, `scheme`). `route` and `pathname` stay percent-encoded (`/hello%20world`): decode with `Uri.decodeComponent` before comparing them with plain strings. `intent.source`: `DetourIntentSource.initial`, `runtime`, `manual`.
 - `isInitialLinkProcessed` becomes `true` when the startup resolve ends, with or without a link; use it to hold a splash screen. If `start()` throws, it stays `false`. On Android `start()` throws `NATIVE_ERROR` when the first-launch match request fails (`[401]` wrong key or App ID, `[402]` plan click limit, `[429]` rate limit), and `NO_ACTIVITY` in a background engine: call it from UI code.
 - `DetourConfig` defaults: `shouldUseClipboard: true` (iOS only; reads the clipboard during the startup resolve and can show the iOS paste prompt) and `linkProcessingMode: LinkProcessingMode.all`. If the router library already handles Universal Links and App Links, use `LinkProcessingMode.deferredOnly`; `webOnly` drops custom-scheme links.
 - A URL from another source (for example a push payload): `await _detour.processLink(url)` resolves it and emits an intent with source `manual`; `emitIntent: false` only returns the `DetourResult`.
@@ -167,13 +169,15 @@ Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-usage.md, sectio
 
 ```dart
 await _detour.logEvent(DetourEventName.purchase, data: {'value': 9.99, 'currency': 'USD'});
+await _detour.logCustomEvent('level_complete', data: {'level': 3}); // custom name, plugin 1.3.0+
 await _detour.logRetention('day_7_return');
 ```
 
-- `logEvent` takes only a `DetourEventName` value on Flutter. A `String` does not compile, so the app cannot log custom event names. Map each action to the closest enum value (camelCase: `signUp`, `addToCart`, `viewItem`, `beginCheckout`); if none fits, tell the user. `data` is an optional `Map<String, dynamic>`, at most 2,048 bytes as JSON.
-- `logRetention(name)` feeds the retention stream only and takes no data. Give retention names the format `^[a-z0-9_]{1,64}$`. Do not use names that start with `af_` or `dt_`, and do not use `opened_via_universal_link`: these are reserved.
+- `logEvent` takes a `DetourEventName` value (camelCase: `signUp`, `addToCart`, `viewItem`, `beginCheckout`). For an action with no enum value, use `logCustomEvent(name, data:)` (plugin 1.3.0 or later). `data` is an optional `Map<String, dynamic>`, at most 2,048 bytes as JSON.
+- A custom name matches `^[a-z0-9_]{1,64}$`, does not start with `af_` or `dt_`, and is not `opened_via_universal_link`. `logCustomEvent` drops an invalid name and prints `[Detour:ANALYTICS] Event "…" dropped: …`. Keep names fixed and put changing values such as IDs in `data`: an app can have up to 500 custom names.
+- `logRetention(name)` feeds the retention stream only and takes no data. Use the same name format.
 - Do not call `logRetention('app_open')` and do not log `app_open` in any other way. After `start()`, the native SDK sends `app_open` once per session itself.
-- Call analytics after `start()` completes; on Android an earlier call throws `PlatformException` with code `NOT_CONFIGURED`.
+- Call analytics after `start()` completes; on Android an earlier call (`logCustomEvent` too) throws `PlatformException` with code `NOT_CONFIGURED`.
 
 Full version: https://detour.swmansion.com/docs/platform/fundamentals/analytics.md, section "Custom event names"
 
@@ -209,8 +213,9 @@ Full version: https://detour.swmansion.com/docs/sdk/flutter/testing.md, section 
 
 ```bash
 flutter pub deps --style=compact | grep detour_flutter_plugin               # plugin version
-grep -E "^  - Detour \(" ios/Podfile.lock                                   # iOS native SDK version
+grep -E "^  - Detour \(" ios/Podfile.lock                                   # iOS native SDK, CocoaPods
+grep -rA3 '"ios-detour"' ios/ --include=Package.resolved                     # iOS native SDK, Swift Package Manager
 grep -A2 '"name": "detour_flutter_plugin"' .dart_tool/package_config.json   # rootUri = package folder
 ```
 
-The package folder is usually `~/.pub-cache/hosted/pub.dev/detour_flutter_plugin-<version>/`. Public Dart API: `lib/src/detour_service.dart` (`DetourService`, `DetourIntent`, `DetourIntentSource`), `lib/src/models.dart` (`DetourConfig`, `DetourLink`, `DetourResult`, `LinkType`, `LinkProcessingMode`, `DetourEventName`), and `lib/detour_flutter_plugin.dart` (low-level `DetourFlutterPlugin`; exports the other two). If `logEvent` in `lib/src/detour_service.dart` accepts a `String`, the installed version accepts custom event names.
+The package folder is usually `~/.pub-cache/hosted/pub.dev/detour_flutter_plugin-<version>/`. Public Dart API: `lib/src/detour_service.dart` (`DetourService`, `DetourIntent`, `DetourIntentSource`), `lib/src/models.dart` (`DetourConfig`, `DetourLink`, `DetourResult`, `LinkType`, `LinkProcessingMode`, `DetourEventName`), and `lib/detour_flutter_plugin.dart` (low-level `DetourFlutterPlugin`; exports the other two). If `DetourService` has no `logCustomEvent`, the installed plugin is older than 1.3.0 and cannot log custom event names: upgrade it.

@@ -216,17 +216,21 @@ Custom name rules: the name matches `^[a-z0-9_]{1,64}$`, does not start with
 
 Where a custom name goes depends on the platform:
 
-- **iOS, and React Native from 2.5.0:** `DetourAnalytics.logEvent("name", data)`.
-- **Android and Flutter:** `logEvent` accepts only the enum. Tell the user the
-  event has no direct equivalent. `logRetention("name")` records it for the
-  retention charts only, without event data.
+- **React Native 2.5.0+, Android 1.2.0+, iOS:** `DetourAnalytics.logEvent("name", data)`.
+  iOS checks the name from 1.3.0; 1.2.0 sends it unchecked.
+- **Flutter 1.3.0+:** `logCustomEvent("name", data: …)`. `logEvent` takes only
+  the enum.
+- An older Android or Flutter SDK accepts only the enum. Upgrade it rather than
+  map the event to an enum value that only looks close, or tell the user the
+  event has no equivalent there. `logRetention("name")` is not a substitute: it
+  records the name for the retention charts only, without event data.
 
 Not every plan shows the **Events** view. If logged events do not appear, check
 the plan on https://detour.swmansion.com/docs/platform/fundamentals/billing.md.
 
-After mapping, check every call site for type errors: a raw string passed where
-the platform accepts only the enum, and AppsFlyer revenue or currency parameters
-that now go in the event data. The exact calls are in the reference file.
+After mapping, check every call site for type errors: a raw string passed to
+Flutter `logEvent` (it takes only the enum), and AppsFlyer revenue or currency
+parameters that now go in the event data. The exact calls are in the reference file.
 
 ### Features with no Detour equivalent
 

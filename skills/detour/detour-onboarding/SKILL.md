@@ -177,10 +177,14 @@ If the user asked only about links, offer this phase instead of doing it.
 - Log other actions with `logEvent` and the predefined event names (`Login`,
   `SignUp`, `Purchase`, `AddToCart`, `ViewItem`, and others in the SDK's enum;
   camelCase on iOS and Flutter).
-- Custom event names: allowed in `logEvent` on iOS and on React Native from
-  2.5.0. Android and Flutter accept only the enum. A custom name matches
-  `^[a-z0-9_]{1,64}$`, does not start with `af_` or `dt_`, and is not
-  `opened_via_universal_link`.
+- Custom event names: `logEvent("name", data)` on React Native from 2.5.0,
+  Android from 1.2.0, and iOS (the SDK checks the name from 1.3.0);
+  `logCustomEvent("name", data:)` on Flutter from 1.3.0. Older Android and
+  Flutter versions accept only the enum: upgrade instead of mapping to an enum
+  value that only looks close. A custom name matches `^[a-z0-9_]{1,64}$`, does
+  not start with `af_` or `dt_`, and is not `opened_via_universal_link`. Keep
+  names fixed and put changing values such as IDs in the event data: an app can
+  have up to 500 custom names.
 - `logRetention(name)` feeds the retention charts only (up to 30 days per
   cohort). It is not a substitute for events.
 - Not every plan shows the **Events** view. If logged events do not appear,

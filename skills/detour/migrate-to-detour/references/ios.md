@@ -70,16 +70,16 @@ Add Detour now and keep the old SDK until every old call is replaced, so the pro
 Add Detour (iOS 15+ deployment target). Swift Package Manager in Xcode: File > Add Package Dependencies…, enter `https://github.com/software-mansion-labs/ios-detour`, and add the product `Detour` to the app target. In a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/software-mansion-labs/ios-detour", from: "1.2.0"),
+.package(url: "https://github.com/software-mansion-labs/ios-detour", from: "1.3.0"),
 // in the app target's dependencies:
 .product(name: "Detour", package: "ios-detour"),
 ```
 
-CocoaPods: add the `pod` line to the app target in the existing Podfile, raise `platform :ios` to `'15.0'` if it is lower, run `pod install`, and open the `.xcworkspace`.
+CocoaPods: the CocoaPods trunk ends at `Detour` 1.2.0, so point the pod at the release tag. Add the `pod` line to the app target in the existing Podfile, raise `platform :ios` to `'15.0'` if it is lower, run `pod install`, and open the `.xcworkspace`.
 
 ```ruby
 platform :ios, '15.0'
-pod 'Detour', '~> 1.2'   # inside the app target block
+pod 'Detour', :git => 'https://github.com/software-mansion-labs/ios-detour.git', :tag => '1.3.0'   # inside the app target block
 ```
 
 Full version: https://detour.swmansion.com/docs/sdk/ios/sdk-installation.md, section "Swift Package Manager"
@@ -272,7 +272,7 @@ DetourAnalytics.logRetention("day_7_return")                                   /
 ```
 
 - Map predefined events with the table in SKILL.md. AppsFlyer `AFEvent*` constants hold the `af_*` strings in that table (`AFEventInvite` is `af_invite`, so it becomes `.invite`). Branch Swift cases are the camelCase form of the Branch column (`.completeRegistration` is `COMPLETE_REGISTRATION`, so it becomes `.signUp`). `DetourEventName` cases: `.login`, `.search`, `.share`, `.signUp`, `.tutorialBegin`, `.tutorialComplete`, `.reEngage`, `.invite`, `.openedFromPushNotification`, `.addPaymentInfo`, `.addShippingInfo`, `.addToCart`, `.removeFromCart`, `.refund`, `.viewItem`, `.beginCheckout`, `.purchase`, `.adImpression`. There is no case for `opened_via_universal_link`, a reserved name.
-- `logEvent` on iOS also takes a `String`, so keep custom events as `logEvent("name", data:)`, not `logRetention`. Rename them to match `^[a-z0-9_]{1,64}$` (`Promo_Banner_Tap` becomes `promo_banner_tap`). Names that start with `af_` or `dt_` and the name `opened_via_universal_link` are reserved.
+- `logEvent` on iOS also takes a `String`, so keep custom events as `logEvent("name", data:)`, not `logRetention`. Rename them to match `^[a-z0-9_]{1,64}$` (`Promo_Banner_Tap` becomes `promo_banner_tap`). Names that start with `af_` or `dt_` and the name `opened_via_universal_link` are reserved. From 1.3.0 the SDK drops an invalid name and logs an error; 1.2.0 sends it unchecked.
 - Move revenue, currency and custom data into `data`, with JSON types only. Otherwise the SDK sends the event without `data`.
 - Analytics are mounted by `resolveInitialLink`. Events logged before that, for example in `didFinishLaunchingWithOptions` of a scene app, are dropped.
 - The SDK sends `app_open` itself. Do not port session or app-open events, and never call `logRetention("app_open")`.

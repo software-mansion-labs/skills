@@ -79,12 +79,12 @@ Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md,
 Add Detour now and keep the old SDK until every old call is replaced, so the project keeps building in between. Remove the old package in "Remove leftovers". Then run `flutter pub remove flutter_branch_sdk` or `flutter pub remove appsflyer_sdk`, and `pod install` in `ios/`.
 
 ```bash
-flutter pub add detour_flutter_plugin
-cd ios && pod install && cd ..
+flutter pub add detour_flutter_plugin   # pubspec.yaml: detour_flutter_plugin: ^1.3.0
 ```
 
-- After the old package is removed, `pod install` drops the old native pods (`BranchSDK`, or `AppsFlyerFramework` / `AppsFlyerRPC` / `PurchaseConnector`). Check `ios/Podfile.lock` afterwards, and check `android/app/build.gradle(.kts)` and `ios/Podfile` for direct `io.branch` or `appsflyer` entries.
-- Use `detour_flutter_plugin` 1.2.1 or higher, Flutter 3.41.3 or higher (Dart `^3.11.1`), and Android `minSdk` 24. iOS: 13.0 builds with the `Detour` pod 1.1.1; set the deployment target to 15.0 to get 1.1.2 (then `pod update Detour`).
+- Native SDKs come with the plugin; do not add them to the app. Android: `detour-sdk:1.2.0`. iOS with Swift Package Manager (Flutter's default from 3.44): `Detour` 1.3.0 or newer. iOS with CocoaPods: `Detour ~> 1.2.0` (the trunk does not publish 1.3.0 and later); run `cd ios && pod install`. Keep the project's current dependency manager.
+- With CocoaPods, after the old package is removed, `pod install` drops the old native pods (`BranchSDK`, or `AppsFlyerFramework` / `AppsFlyerRPC` / `PurchaseConnector`). Check `ios/Podfile.lock` afterwards, and check `android/app/build.gradle(.kts)` and `ios/Podfile` for direct `io.branch` or `appsflyer` entries.
+- Requirements: `detour_flutter_plugin` 1.3.0, Flutter 3.41.0 or higher (Dart `^3.11.0`; Xcode 27 needs Flutter 3.44.8 or higher), Android `minSdk` 24, iOS 15.0 (with CocoaPods, `platform :ios, '15.0'` in `ios/Podfile`).
 - Credentials: create `detour.json` (add it to `.gitignore`) with `{ "DETOUR_API_KEY": "YOUR_API_KEY", "DETOUR_APP_ID": "YOUR_APP_ID" }` and pass `--dart-define-from-file=detour.json` to every `flutter run` / `flutter build`, in CI too. If the app already reads keys from a config layer (for example `flutter_dotenv`), add the two values there instead. Ask before you rename or delete the old env keys.
 
 Full version: https://detour.swmansion.com/docs/sdk/flutter/sdk-installation.md, section "Install package"
@@ -212,7 +212,7 @@ class _MyAppState extends State<MyApp> {
 ```
 
 - One listener replaces `listSession()`, `onInstallConversionData`, and `onDeepLinking` / `registerDeepLinkListener`. `intent.link.type` tells them apart: `LinkType.deferred` (first launch after install), `verified` (Universal Link or App Link), `scheme`.
-- Detour has no `deep_link_value` or Branch `$`-keys. The destination is the link path: `intent.link.route` (path and query, app hash removed), `intent.link.pathname`, and `intent.link.params` (`Map<String, String>`). Where the old code built a route from `deep_link_value` or a Branch key, navigate to `route` directly, or map `pathname` to the app's routes.
+- Detour has no `deep_link_value` or Branch `$`-keys. The destination is the link path: `intent.link.route` (path and query, app hash removed), `intent.link.pathname`, and `intent.link.params` (`Map<String, String>`, without the URL fragment). `route` and `pathname` stay percent-encoded; decode with `Uri.decodeComponent` before comparing them with plain strings. Where the old code built a route from `deep_link_value` or a Branch key, navigate to `route` directly, or map `pathname` to the app's routes.
 - Remove the old init call from `main()`; `DetourService.start()` replaces it. Navigate through the router instance or a `GlobalKey<NavigatorState>`, not the `context` of the widget that builds `MaterialApp`.
 - No equivalent: `getFirstReferringParams()` / `getLatestReferringParams()` (Detour returns a deferred link once, on the first launch), `validateSDKIntegration()`, `registerSessionReadyListener` / `start()` gating (Detour has no consent API).
 
@@ -238,6 +238,7 @@ After (Detour):
 
 ```dart
 await _detour.logEvent(DetourEventName.purchase, data: {'value': 9.99, 'currency': 'USD'});
+await _detour.logCustomEvent('add_to_wishlist', data: {'sku': 'abc123'}); // no enum value, plugin 1.3.0+
 ```
 
 Flutter enum names are camelCase. The SKILL.md table maps to these values:
@@ -254,10 +255,11 @@ Flutter enum names are camelCase. The SKILL.md table maps to these values:
 | `SEARCH` | `af_search` | `search` |
 | `SHARE` | `af_share` | `share` |
 
-- `logEvent` takes only a `DetourEventName` value on Flutter; a `String` does not compile. `BranchEvent.customEvent('...')` and custom AppsFlyer names have no `logEvent` equivalent: tell the user. `logRetention('name')` records a name for the retention charts only, without data; names match `^[a-z0-9_]{1,64}$` and must not start with `af_` or `dt_` or be `opened_via_universal_link`.
+- `logEvent` takes only a `DetourEventName` value. Events with no enum value (`BranchEvent.customEvent('...')`, custom AppsFlyer names, the custom names in the SKILL.md table) go to `logCustomEvent(name, data:)`, plugin 1.3.0 or later. A custom name matches `^[a-z0-9_]{1,64}$`, does not start with `af_` or `dt_` (rename AppsFlyer names), and is not `opened_via_universal_link`; `logCustomEvent` drops an invalid name and prints `[Detour:ANALYTICS] Event "…" dropped: …`.
+- `logRetention('name')` records a name for the retention charts only, without data. It does not replace events.
 - Move revenue and currency into `data` (`Map<String, dynamic>`, at most 2,048 bytes as JSON).
 - Drop app-open events (`af_app_opened`). Do not call `logRetention('app_open')`: the native SDK sends `app_open` itself after `start()`.
-- Call analytics after `start()` completes; on Android an earlier call throws `PlatformException` with code `NOT_CONFIGURED`.
+- Call analytics after `start()` completes; on Android an earlier call (`logCustomEvent` too) throws `PlatformException` with code `NOT_CONFIGURED`.
 
 Full version: https://detour.swmansion.com/docs/platform/fundamentals/analytics.md, section "Custom event names"
 

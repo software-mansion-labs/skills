@@ -29,11 +29,11 @@ The SDK is on Maven Central. Check that `settings.gradle(.kts)` lists `mavenCent
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.swmansion.detour:detour-sdk:1.1.2")
+    implementation("com.swmansion.detour:detour-sdk:1.2.0")
 }
 ```
 
-Groovy: `implementation "com.swmansion.detour:detour-sdk:1.1.2"`. With a version catalog, add the coordinate to `gradle/libs.versions.toml`. The latest version is the `<release>` value in https://repo1.maven.org/maven2/com/swmansion/detour/detour-sdk/maven-metadata.xml.
+Groovy: `implementation "com.swmansion.detour:detour-sdk:1.2.0"`. With a version catalog, add the coordinate to `gradle/libs.versions.toml`. The latest version is the `<release>` value in https://repo1.maven.org/maven2/com/swmansion/detour/detour-sdk/maven-metadata.xml.
 
 ### Credentials
 
@@ -154,13 +154,15 @@ import com.swmansion.detour.analytics.DetourAnalytics
 import com.swmansion.detour.analytics.DetourEventNames
 
 DetourAnalytics.logEvent(DetourEventNames.Purchase, mapOf("value" to 9.99, "currency" to "USD"))
+DetourAnalytics.logEvent("level_complete", mapOf("level" to 3)) // custom name, SDK 1.2.0+
 DetourAnalytics.logRetention("day_7_return")
 ```
 
-- `logEvent` takes only a `DetourEventNames` value on Android. It has no `String` overload, so the app cannot log custom event names. Map each action to the closest enum value.
+- `logEvent` takes a `DetourEventNames` value or a custom name.
+- Custom names (SDK 1.2.0 or later): `DetourAnalytics.logEvent("level_complete", mapOf("level" to 3))`. A name matches `^[a-z0-9_]{1,64}$`, does not start with `af_` or `dt_`, and is not `opened_via_universal_link`. `logEvent` drops an invalid name and logs `[Detour:ANALYTICS] Event "…" dropped: …`. Keep names fixed and put changing values such as IDs in `data`: an app can have up to 500 custom names.
 - `data` is any Gson-serializable value (map, primitive, data class), at most 2,048 bytes as JSON.
-- `logRetention(name)` feeds the retention stream only. Give retention names the format `^[a-z0-9_]{1,64}$`. Do not use names that start with `af_` or `dt_`, and do not use `opened_via_universal_link`: these are reserved.
-- Do not log `DetourEventNames.OpenedViaUniversalLink`. The enum contains it, but the name is reserved: the SDK records App Link opens as clicks.
+- `logRetention(name)` feeds the retention stream only and takes no data. Use the same name format.
+- Do not log `DetourEventNames.OpenedViaUniversalLink`. It is deprecated and `logEvent` drops it: Detour records App Link opens as clicks.
 - Do not call `logRetention("app_open")` and do not log `app_open` in any other way. `Detour.initialize` sends `app_open` itself.
 - Call analytics only after `Detour.initialize`. Earlier calls log `[Detour:ANALYTICS] Analytics not initialized` and are dropped.
 
@@ -210,4 +212,4 @@ unzip -o <path-to>/detour-sdk-<version>.aar classes.jar -d /tmp/detour-sdk
 javap -cp /tmp/detour-sdk/classes.jar com.swmansion.detour.analytics.DetourAnalytics
 ```
 
-The SDK is an AAR in the Gradle cache. Read the `-sources.jar` if Gradle downloaded it; otherwise list signatures with `javap`. Public classes: `com.swmansion.detour` (`Detour`, `DetourConfig`, `DetourDelegate`), `com.swmansion.detour.models` (`LinkResult`, `LinkType`, `LinkProcessingMode`, `ShortLinkResponse`), `com.swmansion.detour.analytics` (`DetourAnalytics`, `DetourEventNames`), `com.swmansion.detour.storage` (`DetourStorage`). If `javap` shows a `logEvent(java.lang.String, …)` overload, the installed version accepts custom event names.
+The SDK is an AAR in the Gradle cache. Read the `-sources.jar` if Gradle downloaded it; otherwise list signatures with `javap`. Public classes: `com.swmansion.detour` (`Detour`, `DetourConfig`, `DetourDelegate`), `com.swmansion.detour.models` (`LinkResult`, `LinkType`, `LinkProcessingMode`, `ShortLinkResponse`), `com.swmansion.detour.analytics` (`DetourAnalytics`, `DetourEventNames`), `com.swmansion.detour.storage` (`DetourStorage`). If `javap` shows no `logEvent(java.lang.String, …)` overload, the installed SDK is older than 1.2.0 and cannot log custom event names: upgrade it.

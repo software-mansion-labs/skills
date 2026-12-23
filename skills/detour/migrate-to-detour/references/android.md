@@ -78,7 +78,7 @@ Full version: https://detour.swmansion.com/docs/sdk/android/sdk-installation.md,
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.swmansion.detour:detour-sdk:1.1.2")
+    implementation("com.swmansion.detour:detour-sdk:1.2.0")
     // Keep the old SDK line until every old call is replaced, then remove it
     // in "Remove leftovers", for example:
     // implementation("io.branch.sdk.android:library:5.x.x")
@@ -258,10 +258,11 @@ DetourAnalytics.logEvent(
 )
 ```
 
-- `logEvent` takes only a `DetourEventNames` value on Android. It has no `String` overload. Map events with the table in SKILL.md. For an event with no enum value there (custom events, `BranchEvent("name")`, AppsFlyer names outside the table), tell the user it has no direct equivalent and offer `logRetention("name")`, which records it for the retention charts only. Do not pick a different enum value that only looks close.
+- Map events with the table in SKILL.md. An event with no enum value there (custom events, `BranchEvent("name")`, AppsFlyer names outside the table) keeps its own name: `DetourAnalytics.logEvent("add_to_wishlist", mapOf("sku" to "abc123"))`, SDK 1.2.0 or later. Do not pick a different enum value that only looks close.
+- A name matches `^[a-z0-9_]{1,64}$`, does not start with `af_` or `dt_` (rename AppsFlyer names), and is not `opened_via_universal_link`. `logEvent` drops an invalid name and logs `[Detour:ANALYTICS] Event "…" dropped: …`. Keep names fixed and put changing values such as IDs in `data`: an app can have up to 500 custom names.
 - `data` is any Gson-serializable value, at most 2,048 bytes as JSON. Parameter keys are free-form.
-- `logRetention(name)` feeds the retention stream only and takes no data. Give names the format `^[a-z0-9_]{1,64}$`. Do not reuse AppsFlyer `af_*` names: the prefixes `af_` and `dt_` and the name `opened_via_universal_link` are reserved.
-- Do not log `DetourEventNames.OpenedViaUniversalLink`. The enum contains it, but the name is reserved: the SDK records App Link opens as clicks.
+- `logRetention(name)` feeds the retention stream only and takes no data. It does not replace events. Use the same name format.
+- Do not log `DetourEventNames.OpenedViaUniversalLink`. It is deprecated and `logEvent` drops it: Detour records App Link opens as clicks.
 - Drop the old session, install, and app-open events. `Detour.initialize` sends `app_open` itself; do not call `logRetention("app_open")`.
 
 Full version: https://detour.swmansion.com/docs/platform/fundamentals/analytics.md, section "Custom event names"

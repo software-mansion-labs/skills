@@ -24,16 +24,16 @@ Full version: https://detour.swmansion.com/docs/sdk/ios/sdk-installation.md, sec
 Swift Package Manager in Xcode: File > Add Package Dependencies…, enter `https://github.com/software-mansion-labs/ios-detour`, and add the product `Detour` to the app target. In a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/software-mansion-labs/ios-detour", from: "1.2.0"),
+.package(url: "https://github.com/software-mansion-labs/ios-detour", from: "1.3.0"),
 // in the app target's dependencies:
 .product(name: "Detour", package: "ios-detour"),
 ```
 
-CocoaPods: add the `pod` line to the app target in the existing Podfile, raise `platform :ios` to `'15.0'` if it is lower, run `pod install`, and open the `.xcworkspace`.
+CocoaPods: the CocoaPods trunk ends at `Detour` 1.2.0, so point the pod at the release tag. Add the `pod` line to the app target in the existing Podfile, raise `platform :ios` to `'15.0'` if it is lower, run `pod install`, and open the `.xcworkspace`.
 
 ```ruby
 platform :ios, '15.0'
-pod 'Detour', '~> 1.2'   # inside the app target block
+pod 'Detour', :git => 'https://github.com/software-mansion-labs/ios-detour.git', :tag => '1.3.0'   # inside the app target block
 ```
 
 The package bundles `PrivacyInfo.xcprivacy`; there is nothing to configure. Tell the user that the App Store Connect privacy answers must cover the data Detour collects.
@@ -168,7 +168,7 @@ DetourAnalytics.logRetention("day_7_return")                                   /
 ```
 
 - `logEvent` takes a `DetourEventName` or a `String` (custom name). Cases: `.login`, `.search`, `.share`, `.signUp`, `.tutorialBegin`, `.tutorialComplete`, `.reEngage`, `.invite`, `.openedFromPushNotification`, `.addPaymentInfo`, `.addShippingInfo`, `.addToCart`, `.removeFromCart`, `.refund`, `.viewItem`, `.beginCheckout`, `.purchase`, `.adImpression`.
-- Custom names must match `^[a-z0-9_]{1,64}$`. Names that start with `af_` or `dt_` and the name `opened_via_universal_link` are reserved. The SDK sends any string without a check; Detour applies the rules on the server. Up to 500 custom names per app; `data` at most 2,048 bytes as JSON.
+- Custom names must match `^[a-z0-9_]{1,64}$`. Names that start with `af_` or `dt_` and the name `opened_via_universal_link` are reserved. From 1.3.0 the SDK drops an invalid name and logs `[Detour:ANALYTICS] Event "…" dropped: …`. 1.2.0 sends any string without a check, and Detour stores it, so follow the rules yourself there. Keep names fixed and put changing values such as IDs in `data`: up to 500 custom names per app; `data` at most 2,048 bytes as JSON.
 - `data` must contain JSON types only. Otherwise the SDK sends the event without `data` (`AnalyticsNetwork.swift`).
 - `logRetention(name)` feeds the retention stream only and takes no `data`.
 - `resolveInitialLink` mounts analytics. Call `Detour.shared.mountAnalytics(config: .app)` only if the app uses `processLink` without `resolveInitialLink`. A second mount does nothing.
@@ -197,7 +197,7 @@ Full version: https://detour.swmansion.com/docs/sdk/ios/testing.md, sections "Te
 
 ## Check the installed SDK
 
-This reference matches ios-detour 1.2.0. Find the installed version and sources:
+This reference matches ios-detour 1.3.0. Find the installed version and sources:
 
 ```bash
 grep -A6 '"ios-detour"' *.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved *.xcworkspace/xcshareddata/swiftpm/Package.resolved 2>/dev/null
